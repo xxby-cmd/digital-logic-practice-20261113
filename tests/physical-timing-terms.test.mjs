@@ -87,5 +87,9 @@ test('五个修订题在真实整科分配中取得相关两词，新增三词�
   for(const [id,names]of Object.entries(items)){const selected=plan.byQuestion.get(id);assert.equal(selected.length,2,id);for(const label of names)assert.ok(selected.some(e=>e.aliases.includes(label)),id+':'+label);}
  }
  for(const label of ['固定比特映射','脉冲前沿','链路在途量'])for(const key of ['definition','purpose','example'])assert.ok(entry('network',label)[key].trim().length>=6);
- const report=auditReadingTerms(refs);assert.equal(report.length,4);assert.ok(report.find(r=>r.subject==='structures').javaVariant);
+ const report=auditReadingTerms(refs);assert.ok(report.find(r=>r.subject==='structures').javaVariant);
+ for(const subject of ['software','physics']){
+  const added=report.find(r=>r.subject===subject);
+  assert.equal(added.notes,added.questions*2);assert.ok(added.maxUsage<=added.limit);
+ }
 });

@@ -35,7 +35,7 @@ test('首13Java可见题面在整科、混合语言和已了解词场景均两�
   for(const preferences of [{},known]){const plan=courseTermPlan('structures',visible,preferences);assert.ok(plan.complete);assert.ok([...plan.usage.values()].every(n=>n<=plan.limit));for(const q of visible){const terms=plan.byQuestion.get(q.id);assert.equal(terms.length,2);if(q.readingLanguage==='java')assert.ok(terms.every(e=>!cOnly.includes(e.id)));}}
  }
  const sample=show(adapted[0]),base=questionTermCandidates('structures',sample).map(c=>c.entry.id);assert.deepEqual(questionTermCandidates('structures',{...sample,model:'头指针 malloc free C17 sizeof 特殊后台名词'}).map(c=>c.entry.id),base);assert.equal(JSON.stringify(questions),original);
- const report=auditReadingTerms(references,{javaGuideFor:guideFor});assert.equal(report.length,4);assert.equal(report.find(r=>r.subject==='structures').javaVariant.adapted,13);
+ const report=auditReadingTerms(references,{javaGuideFor:guideFor});assert.equal(report.find(r=>r.subject==='structures').javaVariant.adapted,13);
 });
 
 test('Java新词三字段提前保存，可见题面外的语言词不全库兜底，缓存按语言语境区分',()=>{

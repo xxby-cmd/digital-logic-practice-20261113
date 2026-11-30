@@ -6,7 +6,7 @@ import {startExam,submitExam,drawPractice} from '../sessions.js';
 import {codeEditor,isProgrammingQuestion} from '../code-editor.js';
 
 test('完整卷题型题量总分按核验模板，考试专用题不进入练习',()=>{
- const expected={network:[15,9,5,5],structures:[10,9,6,5,2],digital:[5,3,3],programming:[20,5,10]};
+ const expected={network:[15,9,5,5],structures:[10,9,6,5,2],digital:[5,3,3],programming:[20,5,10],physics:[9,7,8],software:[15,10,3,1],probability:[8,4,5,1,1],database:[20,4,1,12],'physics-b1':[12,6,6]};
  for(const [subject,papers]of Object.entries(fullExamPapers)){
   assert.equal(papers.length,1);const p=papers[0],groups=fullExamBlueprints[subject].groups;
   assert.deepEqual(groups.map(g=>p.questions.filter(q=>q.section===g.name).length),expected[subject]);
@@ -15,6 +15,9 @@ test('完整卷题型题量总分按核验模板，考试专用题不进入练�
   for(const g of groups)assert.equal(p.questions.filter(q=>q.section===g.name).reduce((s,q)=>s+q.points,0),g.points);
  }
  assert.deepEqual(fullExamPapers.digital[0].questions.map(q=>q.points),[6,8,8,8,6,8,12,12,12,8,12]);
+ assert.deepEqual(fullExamPapers.physics[0].questions.slice(16).map(q=>q.points),[6,6,6,8,8,5,5,8]);
+ assert.deepEqual(fullExamPapers.probability[0].questions.slice(12).map(q=>q.points),[8,8,8,13,13,6,8]);
+ assert.deepEqual(fullExamPapers['physics-b1'][0].questions.slice(18).map(q=>q.points),[7,8,6,9,8,8]);
  const fills=fullExamPapers.network[0].questions.filter(q=>q.type==='fill');assert.equal(fills.reduce((s,q)=>s+q.answers.length,0),10);
 });
 test('计网填空每空1分，空一部分仍保留其他正确空分',()=>{

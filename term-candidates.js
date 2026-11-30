@@ -1,6 +1,8 @@
 import {termNotes,findTermMatch} from './term-notes.js';
 import {compiledTermNotes} from './term-glossary.js';
 import {javaReadingNotes} from './java-reading.js';
+import {newCourseTermNotes} from './new-course-terms.js';
+import {intakeTermNotes} from './intake-term-notes.js';
 
 // These are candidate concepts, not fixed pairs for a chapter. A concept must
 // occur in the stem/options or be supported by one of the explicit rules below.
@@ -127,6 +129,7 @@ const registry=new Map();
 export function termCatalogue(subject){
  if(registry.has(subject))return registry.get(subject);
  const result=(termNotes[subject]||[]).map(t=>({...t,aliases:t.aliases.slice(),difficulty:t.priority}));
+ result.push(...(newCourseTermNotes[subject]||[]),...(intakeTermNotes[subject]||[]));
  const add=(label,aliases,when,relevance=0)=>{
   let entry=result.find(t=>t.aliases.some(a=>aliases.includes(a)||a===label));
   if(!entry){entry={id:`concept:${label}`,aliases:[label,...aliases.filter(a=>a!==label)],difficulty:55+Math.min(12,label.length),when:[]};result.push(entry);}

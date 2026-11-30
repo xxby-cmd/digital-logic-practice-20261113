@@ -1,16 +1,38 @@
 import {examPapers as legacyPapers} from './exam-bank.js';
 import {hasJudgeContract} from './coding-catalog.js';
+import {newCourseExams} from './new-course-exams.js';
+import {probabilityExam} from './exam-probability.js';
+import {databaseExam} from './exam-database.js';
+import {physicsB1Exam} from './exam-physics-b1.js';
+const intakeExams={probability:probabilityExam,database:databaseExam,'physics-b1':physicsB1Exam};
+function summarizeGroups(questions){
+ const sections=new Map();
+ for(const question of questions){
+  const group=sections.get(question.section)||{name:question.section,count:0,points:0};
+  group.count++;
+  group.points+=question.points;
+  sections.set(question.section,group);
+ }
+ return [...sections.values()];
+}
 const groups={
  network:[{name:'选择题',count:15,points:15},{name:'填空题',count:9,blankCount:10,points:10},{name:'分析题',count:5,points:30},{name:'计算题',count:5,points:45}],
  structures:[{name:'判断题',count:10,points:20},{name:'选择题',count:9,points:18},{name:'填空题',count:6,points:12},{name:'应用题',count:5,points:40},{name:'算法设计',count:2,points:10}],
  programming:[{name:'选择题',count:20,points:20},{name:'程序填空',count:5,points:20},{name:'编程题',count:10,points:60}],
- digital:[{name:'基本题',count:5,points:36},{name:'分析题',count:3,points:32},{name:'设计题',count:3,points:32}]
+ digital:[{name:'基本题',count:5,points:36},{name:'分析题',count:3,points:32},{name:'设计题',count:3,points:32}],
+ physics:[{name:'选择题',count:9,points:27},{name:'填空题',count:7,blankCount:7,points:21},{name:'计算题',count:8,points:52}],
+ software:[{name:'选择题',count:15,points:15},{name:'判断题',count:10,points:10},{name:'综合应用题',count:3,points:45},{name:'论述题',count:1,points:30}]
 };
 export const fullExamBlueprints={
  network:{reference:'用户提供2023计算机网络A卷：15/10/30/45分，填空9题10空',groups:groups.network},
  structures:{reference:'用户提供2021数据结构卷：20/18/12/40/10分',groups:groups.structures},
  digital:{reference:'用户提供2023—2024数电模拟：基本36、分析32、设计32分',groups:groups.digital},
- programming:{reference:'用户指定20选择、5程序填空、10编程；分值20/20/60为暂定，待真实卷校准',groups:groups.programming}
+ programming:{reference:'用户指定20选择、5程序填空、10编程；分值20/20/60为暂定，待真实卷校准',groups:groups.programming},
+ physics:{reference:'原创题 · 按杭电大学物理 2 2019—2020 学年第一学期 A 卷组卷',showReference:true,groups:groups.physics},
+ software:{reference:'原创题 · 题型参照杭电 2016 年软件工程（甲）A 卷，内容按现行大纲',showReference:true,groups:groups.software},
+ probability:{reference:'原创题 · 按归档的 2024–2025 学年第二学期期末卷组卷',showReference:true,groups:summarizeGroups(probabilityExam)},
+ database:{reference:'原创题 · 按杭电 2018 年数据库系统原理（甲）A 卷组卷',showReference:true,groups:summarizeGroups(databaseExam)},
+ 'physics-b1':{reference:'原创题 · 按杭电 2025 年 6 月大学物理 B1 A 卷组卷',showReference:true,groups:summarizeGroups(physicsB1Exam)}
 };
 const fill=(stem,answer,why)=>({section:'填空题',type:'fill',stem,answers:[[String(answer)]],formats:[typeof answer==='number'?'number':'text'],explanation:why});
 const dsFill=[
@@ -47,4 +69,5 @@ const digital=[
  written('设计题',8,'用8选1数据选择器实现四位8421BCD输入ABCD的判别函数：十进制值为3、6或9时F=1，其余合法数字F=0，非法BCD为无关。选择端S2S1S0=ABC，列D0至D7的一种连接，器件正常使能。','D0=0，D1=D，D2=0，D3=D′，D4=D，D5=0，D6=0，D7=0。合法3对应ABC001且D1，6对应011且D0，9对应100且D1；后面非法地址可取0。',['地址余因子','3/6/9','非法项']),
  written('设计题',12,'用4位同步二进制计数器设计模6计数器，要求最高位Q3的占空比1/3。器件在有效沿若低有效LOAD=0则并行装入，否则计数。可任取6个连续状态，不考虑自启动。给状态图、装入数据、控制式及终端进位信号。','选0100→0101→0110→0111→1000→1001→0100。数据固定0100；终端T=Q3Q2′Q1′Q0，在1001时LOAD=T′，下一沿装4；其余计数。计数使能开、异步清零保持无效，外部终端进位T；Q3高占8、9两状态，2/6=1/3。不能直接用只在1111有效的器件进位替代T。',['六状态','同步装4及控制','进位和占空比'])
 ];
-export const fullExamPapers={network:[assemble('network')],structures:[assemble('structures')],programming:[assemble('programming')],digital:[make('digital',digital)]};
+export const fullExamPapers={network:[assemble('network')],structures:[assemble('structures')],programming:[assemble('programming')],digital:[make('digital',digital)],physics:[make('physics',newCourseExams.physics)],software:[make('software',newCourseExams.software)],
+ ...Object.fromEntries(Object.entries(intakeExams).map(([subject,questions])=>[subject,[make(subject,questions)]]))};

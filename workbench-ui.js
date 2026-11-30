@@ -1,3 +1,5 @@
+import {clarifyQuestionWording} from './question-language.js';
+
 export function uiEscape(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 export function uiIcon(name){
  const paths={courses:'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',overview:'M4 4h16v16H4zM8 8h8M8 12h8M8 16h5',back:'m14 5-7 7 7 7',menu:'M4 6h16M4 12h16M4 18h16',code:'m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16'};
@@ -7,6 +9,7 @@ const names={firstPeak:'寻找首个峰值',lastZero:'查找最后一个零元�
 export function functionSignature(q,guide){if(guide?.signature&&guide?.methodName)return [guide.signature,guide.methodName];return (q.stem+'\n'+(guide?.instruction||'')).match(/\b(?:long long|unsigned int|int|void|double|float|char|size_t)\s+\*?\s*([A-Za-z_]\w*)\s*\([^\n)]*\)/);}
 export function questionTitle(q){
  if(q.title)return q.title;
+ q=clarifyQuestionWording(q);
  const match=q.type==='short'||q.coding?functionSignature(q):null;if(match)return names[match[1]]||`${match[1]} 函数`;
  const named=q.stem.match(/(?:实现|编写|补全|补齐)\s*([A-Za-z_]\w*)(?=[，,（(])/);if(named)return names[named[1]]||`${named[1]} 函数`;
  const first=q.stem.split('\n')[0].replace(/```[a-z]*/g,'').trim();return first.length>42?first.slice(0,42)+'…':first;

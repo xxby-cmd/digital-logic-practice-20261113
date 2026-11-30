@@ -87,7 +87,7 @@ test('客户端绑定实际作答/版本/语言，不把错误接口当分数，
 });
 
 test('全部当前练习与完整卷的AI题目都能按版本解析到一致的可信题面、参考和评分点',async()=>{
- for(const subject of ['network','structures','programming','digital']){
+ for(const subject of ['network','structures','programming','digital','software','physics']){
   const questions=[...getPracticeCourse(subject).questions,...fullExamPapers[subject].flatMap(p=>p.questions)].filter(q=>q.type==='short'&&!q.judge);assert.ok(questions.length>0);
   for(const q of questions){const trusted=await resolveReviewQuestion(subject,{questionId:q.id,revision:q.revision??1,language:'c'});assert.deepEqual({stem:trusted.stem,model:trusted.model,rubric:trusted.rubric},{stem:q.stem,model:q.model,rubric:q.rubric},`${subject}:${q.id}`);}
  }

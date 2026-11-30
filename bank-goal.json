@@ -1,16 +1,24 @@
 {
-  "targetPerChapter": 100,
   "subjects": [
     "network",
     "structures",
     "programming",
-    "digital"
+    "digital",
+    "physics",
+    "software",
+    "engineering-economy",
+    "xi-theory",
+    "ai-intro"
   ],
-  "waitingSubjects": [
-    "physics"
+  "pausedSubjects": [
+    "probability",
+    "database",
+    "physics-b1"
   ],
-  "scopePending": [
-    "C教材第三版第10章和综合实验目录对应（本人暂无法提供，先暂缓，不再追问）",
-    "大学物理等待用户补教材，用户明确继续另外四科"
+  "waitingSubjects": [],
+  "scopePending": [],
+  "authorizedSourceGaps": [
+    "C教材第三版原书尾章与综合实验页码待核；共用体、枚举和位运算已核泛雅授课目录。",
+    "习概的本学期授课目录及题样暂未在泛雅个人课表找到。"
   ]
 }

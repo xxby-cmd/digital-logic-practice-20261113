@@ -3,8 +3,9 @@ import path from 'node:path';
 import {StringDecoder} from 'node:string_decoder';
 import {judgeContract,evaluateContract} from './judge-contracts.mjs';
 import {publicCodeCases,evaluatePublicCodeCases} from './public-code-cases.mjs';
+import {requestUserWorker,userWorkerConfigPath} from './user-worker-client.mjs';
 let running=false;
-export async function handleRun(req,res,port){
+export async function handleRun(req,res,port,{javaOnly=false}={}){
  const origin=req.headers.origin;
  const allowed=!origin||origin==='null'||[`http://127.0.0.1:${port}`,`http://localhost:${port}`].includes(origin);
  if(!allowed){res.writeHead(403);res.end();return;}
@@ -17,9 +18,18 @@ export async function handleRun(req,res,port){
  try{const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>100000)throw Error('size');chunks.push(chunk);}body=Buffer.concat(chunks).toString('utf8');payload=JSON.parse(body);if(!payload||typeof payload!=='object'||Array.isArray(payload))throw Error('format');}catch{return reply(400,{message:'代码或输入格式不正确。'});}
  if(typeof payload.source!=='string')return reply(400,{message:'代码格式不正确。'});
  const language=payload.language??'c';
- if(!['c','java'].includes(language))return reply(400,{message:'请选择受支持的编程语言。'});
+ if(!['c','java'].includes(language)||javaOnly&&language!=='java')return reply(400,{message:'请选择受支持的编程语言。'});
  if(Buffer.byteLength(payload.source,'utf8')>32768)return reply(200,{status:'invalid',message:'代码不能超过32KB。'});
  const route=new URL(req.url,'http://localhost').pathname;
+ if(language==='java'&&!javaOnly&&userWorkerConfigPath()){
+  const controller=new AbortController();
+  res.once('close',()=>{if(!res.writableEnded)controller.abort();});
+  try{
+   const {status,data}=await requestUserWorker(route,payload,{signal:controller.signal});
+   if(!res.destroyed)return reply(status,data);
+  }catch(error){if(!res.destroyed)return reply(503,{status:'unavailable',message:error.message});}
+  return;
+ }
  const executionConfig=c=>({prelude:c.prelude||'',harness:c.harness,stdin:c.stdin||'',...(language==='java'&&c.interfaceSpec?{interfaceSpec:c.interfaceSpec}:{})});
  if(route==='/api/test'){
   examples=publicCodeCases(payload.questionId,language);

@@ -5,7 +5,7 @@ import {EventEmitter} from 'node:events';
 import {Readable} from 'node:stream';
 
 const runApiSource=(await readFile(new URL('../scripts/run-api.mjs',import.meta.url),'utf8'))
-
+ .replace("'./user-worker-client.mjs'",JSON.stringify(new URL('../scripts/user-worker-client.mjs',import.meta.url).href))
  .replace("'./public-code-cases.mjs'",JSON.stringify(new URL('../scripts/public-code-cases.mjs',import.meta.url).href));
 
 test('并发请求只启动一个程序，输入按UTF8恢复且自测不能注入受信驱动',async()=>{

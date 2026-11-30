@@ -27,9 +27,9 @@ test('仅JS结构：13个Java接口保留各题revision、原分析标记与完�
   if(guide.manualReview){assert.ok(guide.instruction.includes('分析写在代码注释中'));assert.ok(guide.instruction.includes('随作答一并提交评阅'));}
  }
  assert.deepEqual(expectedIds.filter(id=>javaAlgorithmTaskGuides[id].manualReview),[intro(1),intro(2),sort(2),sort(8)]);
- assert.ok(javaAlgorithmTaskGuides[intro(3)].publicStatement.includes('n=0时a可为null'));
+ assert.match(javaAlgorithmTaskGuides[intro(3)].publicStatement,/n\s*=\s*0\s*时\s*a\s*可(?:以)?为\s*null/);
  assert.ok(javaAlgorithmTypes.sortRecord.includes('final int key, identity'));
- assert.ok(javaAlgorithmTaskGuides[sort(4)].publicStatement.includes('其元素调用前可为null或任意记录'));
+ assert.match(javaAlgorithmTaskGuides[sort(4)].publicStatement,/其元素调用前可为\s*null\s*或任意记录/);
 });
 
 test('仅JS结构：Java驱动与最多4配置、文本分组和预算一致',()=>{

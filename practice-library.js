@@ -28,9 +28,19 @@ import {networkWirelessPractice} from './bank-network-wireless.js';
 import {networkDataplanePractice} from './bank-network-dataplane.js';
 import {networkSecurityPractice} from './bank-network-security.js';
 import {networkMultimediaPractice} from './bank-network-multimedia.js';
+import {intakePractice} from './intake-practice.js';
+import {courseTailPractice} from './bank-c-tail-practice.js';
+import {physicsChapterPractice,physicsFollowupPractice,physicsOscillationPractice} from './bank-physics-chapter-practice.js';
+import {physicsWaveAndInterferencePractice} from './bank-physics-wave-interference.js';
+import {physicsDiffractionPractice} from './bank-physics-diffraction.js';
+import {physicsPolarizationPractice} from './bank-physics-polarization.js';
+import {physicsRelativityPractice} from './bank-physics-relativity.js';
+import {physicsQuantumPractice} from './bank-physics-quantum.js';
 import {revisionedDsTaskGuides,dsTaskGuide} from './ds-coding-task-guides.js';
 
 export const PRACTICE_LAYOUT_VERSION=2;
+export const defaultChapterTarget=100;
+export const chapterTargets={software:30,'engineering-economy':30,'xi-theory':30,'ai-intro':30};
 const acceptedCFileCodes=new Set(cFileCodingIds);
 const legacyNetworkChapters=[{id:1,name:'第1章 计算机网络概述'},{id:'physical',name:'物理层基础',note:'绪论中物理介质与接入网相关内容，独立学习单元，不改写课件正式章号'},{id:5,name:'第5章 数据链路层'},{id:4,name:'第4章 网络层'},{id:3,name:'第3章 传输层'},{id:2,name:'第2章 应用层'}];
 const controlQuestionIds=new Set([15,16,17,18,25,26,27,30,59,70,73,77,78,81,82,84,90,91].map(n=>`P3-network-4-${n}`));
@@ -46,7 +56,10 @@ export function getPracticeCourse(subject,{layout=PRACTICE_LAYOUT_VERSION,questi
  const course=getCourse(subject);
  const qs=[...course.questions,...(practiceExtra[subject]||[]).map((q,i)=>({...q,chapter:extraChapters[subject][i]})),...(expandedPractice[subject]||[]),...(referenceQuestions[subject]||[]),...(waveTwoPractice[subject]||[]),...(waveThreePractice[subject]||[]),...(waveFourPractice[subject]||[]),...(waveFivePractice[subject]||[]),...(waveSixPractice[subject]||[]),...(cExpressionsPractice[subject]||[]),...(cControlPractice[subject]||[]),...(cFunctionsPractice[subject]||[])];
  qs.push(...(cPointersPractice[subject]||[]),...(cRecordsPractice[subject]||[]),...(cPreprocessorPractice[subject]||[]),...(cIntroductionPractice[subject]||[]),...(cBasicsPractice[subject]||[]),...(cFilesPractice[subject]||[]).filter(q=>q.type==='single'||acceptedCFileCodes.has(q.id)),...(waveSevenPractice[subject]||[]),...(waveEightPractice[subject]||[]),...(networkControlPractice[subject]||[]),...(networkWirelessPractice[subject]||[]),...(networkDataplanePractice[subject]||[]),...(networkSecurityPractice[subject]||[]),...(networkMultimediaPractice[subject]||[]));
- const chapters=(subject==='network'&&layout===1?legacyNetworkChapters:catalog[subject])||course.chapters.map(c=>({id:c.id,name:`第${c.id}章 ${c.name}`}));
+ const chapters=(subject==='network'&&layout===1?legacyNetworkChapters:catalog[subject])||course.chapters.map(c=>({id:c.id,name:c.id==='intro'?c.name:`第${c.id}章 ${c.name}`}));
+ qs.push(...(intakePractice[subject]||[]));
+ qs.push(...(courseTailPractice[subject]||[]));
+ if(subject==='physics')qs.push(...physicsChapterPractice,...physicsFollowupPractice,...physicsOscillationPractice,...physicsWaveAndInterferencePractice,...physicsDiffractionPractice,...physicsPolarizationPractice,...physicsRelativityPractice,...physicsQuantumPractice);
  const questions=qs.map(original=>{
   const base=reviseQuestionLanguage(original);
   const latest=revisionedDsTaskGuides[base.id];
@@ -62,5 +75,5 @@ export function getPracticeCourse(subject,{layout=PRACTICE_LAYOUT_VERSION,questi
   const q=subject==='network'&&layout===2&&controlQuestionIds.has(task.id)?{...task,chapter:'control',legacyChapters:[...(task.legacyChapters||[]),4]}:task;
   return {...q,...(hasJudgeContract(q.id,q.revision??1)?{judge:!q.manualReview}:{}),coding:q.coding===true||(q.coding!==false&&q.type==='short'&&subject==='programming'&&/编写|实现|补全|补齐|代码|程序|函数/.test(q.stem)),practiceWeight:practiceWeight(subject,q)};
  });
- return {questions,chapters:chapters.map(c=>({...c,count:questions.filter(q=>String(q.chapter)===String(c.id)).length,target:100}))};
+ return {questions,chapters:chapters.map(c=>({...c,count:questions.filter(q=>String(q.chapter)===String(c.id)).length,target:chapterTargets[subject]??defaultChapterTarget}))};
 }

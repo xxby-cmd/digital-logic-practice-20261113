@@ -1,5 +1,21 @@
 import {chapters as digitalChapters,questions as digitalQuestions} from './bank.js';
+import {physicsCourse} from './bank-physics.js';
+import {softwareCourse} from './bank-software.js';
+import {probabilityCourse} from './bank-probability.js';
+import {databaseCourse} from './bank-database.js';
+import {physicsB1Course} from './bank-physics-b1.js';
+import {engineeringEconomyCourse} from './bank-engineering-economy.js';
+import {aiIntroCourse} from './bank-ai-intro.js';
+import {xiTheoryCourse} from './bank-xi-theory.js';
 export const courseBanks={
+ physics:physicsCourse,
+ software:softwareCourse,
+ probability:probabilityCourse,
+ database:databaseCourse,
+ 'physics-b1':physicsB1Course,
+ 'engineering-economy':engineeringEconomyCourse,
+ 'ai-intro':aiIntroCourse,
+ 'xi-theory':xiTheoryCourse,
   "network": {
     "chapters": [
       {

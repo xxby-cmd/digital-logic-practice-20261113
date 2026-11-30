@@ -8,9 +8,9 @@ import {isProgrammingQuestion} from '../code-editor.js';
 import {startChapterTest,saveExamAnswer,submitExam,setMark,settleExam,totalPoints} from '../sessions.js';
 import {mergeBackup} from '../room-progress.js';
 
-test('四科可用章节默认20道、100分、不跨章不重复，同题型连续且保留各原生题型',()=>{
+test('各科可用章节默认20道、100分、不跨章不重复，同题型连续且保留各原生题型',()=>{
  assert.equal(DEFAULT_CHAPTER_PRACTICE_TOTAL,20);
- for(const subject of ['network','structures','digital','programming'])for(const chapter of getPracticeCourse(subject).chapters){
+ for(const subject of ['network','structures','digital','programming','software','physics','probability','database','physics-b1','engineering-economy'])for(const chapter of getPracticeCourse(subject).chapters){
   if(chapter.count<20){assert.throws(()=>composeChapterPractice(subject,chapter.id),/不足20道/);continue;}
   const paper=composeChapterPractice(subject,chapter.id,undefined,[],()=>.37);
   assert.equal(paper.questions.length,20);assert.equal(paper.questions.reduce((s,q)=>s+q.points,0),100);
@@ -34,6 +34,17 @@ test('题型数目由抽取结果决定，优先未练题，库存未练不足�
  }
  const paper=composeChapterPractice('structures',1,undefined,previous,()=>.5);
  assert.equal(paper.questions.length,20);assert.equal(new Set(paper.questions.map(q=>q.id)).size,20);
+});
+
+test('自动开始时可练完本章当前可用题，保存原设置且固定题量仍须充足',()=>{
+ const subject='engineering-economy',chapter=1;
+ const plan={preset:'auto',total:35,enabledKinds:['choice','fill','analysis'],allowPartial:true};
+ const paper=composeChapterPractice(subject,chapter,plan,[],()=>.5);
+ assert.equal(paper.questions.length,30);
+ assert.equal(paper.practicePlan.configuration.total,35);
+ assert.equal(paper.questions.reduce((total,question)=>total+question.points,0),100);
+ assert.equal(validateChapterPracticeSnapshot({...paper,subject}),true);
+ assert.throws(()=>composeChapterPractice(subject,chapter,{preset:'fixed',counts:{choice:20},allowPartial:true}),/现有12道/);
 });
 
 test('自动练习草稿和首次成绩可恢复，提交后再核对，不计考试积分；破坏快照被拒绝',()=>{

@@ -60,7 +60,7 @@ export function choiceAsJudgement(q,option){
  return {...q,id:`${q.id}~judge-${option}`,sourceId:q.id,judgementOption:option,section:'判断题',type:'single',stem:`判断下面给定的答案是否正确。\n\n题目：${q.stem}\n给定答案：${q.options[option]}`,options:['正确','错误'],answer:option===q.answer?0:1,explanation:`原题正确答案：${q.options[q.answer]}。${q.explanation||''}`};
 }
 export function composeChapterPractice(subject,chapter,plan,previous=[],random=Math.random){
- if(!plan||['auto','fixed'].includes(plan.preset))return composeAutomaticPractice(subject,chapter,previous,random,normalizeChapterDefault({...plan,mode:plan?.preset??'auto'}));
+ if(!plan||['auto','fixed'].includes(plan.preset))return composeAutomaticPractice(subject,chapter,previous,random,normalizeChapterDefault({...plan,mode:plan?.preset??'auto'}),plan?.allowPartial===true);
  const counts=chapterPracticeCounts(plan),missing=chapterPracticeShortages(subject,chapter,counts);if(missing.length)throw Error(missing.join('；'));
  const {chapter:c,groups}=pools(subject,chapter);
  // Prefer unseen source questions; once exhausted, a new practice group may revisit old questions.
@@ -76,9 +76,9 @@ export function composeChapterPractice(subject,chapter,plan,previous=[],random=M
  const total=selected.length,questions=selected.map((q,i)=>({...q,points:Math.floor(100/total)+(i<100%total?1:0)}));
  return {id:`chapter-practice-${subject}-${c.id}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,chapter:c.id,chapterLayout:PRACTICE_LAYOUT_VERSION,title:`${c.name} · 章节练习`,practicePlan:{version:1,counts},questions};
 }
-function composeAutomaticPractice(subject,chapter,previous,random,configuration){
+function composeAutomaticPractice(subject,chapter,previous,random,configuration,allowPartial){
  const {chapter:c,groups}=pools(subject,chapter,PRACTICE_LAYOUT_VERSION,true),pool=Object.values(groups).flat().filter(q=>configuration.mode==='fixed'||configuration.enabledKinds.includes(practiceType(subject,q)));
- const total=configuration.total;
+ const total=allowPartial&&configuration.mode==='auto'&&pool.length?Math.min(configuration.total,pool.length):configuration.total;
  if(configuration.mode==='fixed')for(const k of automaticKinds)if(configuration.counts[k.id]>groups[k.id].length)throw Error(`${k.name}需${configuration.counts[k.id]}道，本章现有${groups[k.id].length}道，请在设置中调整。`);
  if(pool.length<total)throw Error(`所选题型在本章现有${pool.length}道题，暂不足${total}道，请调整设置或等待补齐。`);
  const used=new Set(previous.filter(a=>a.subject===subject&&String(a.chapter)===String(chapter)).flatMap(a=>a.questions.map(q=>q.sourceId||q.id)));
@@ -93,7 +93,7 @@ export function validateChapterPracticeSnapshot(a){
  if(!automatic&&a.practicePlan?.version!==1)throw Error('章节组题版本不匹配');
  const counts=automatic?a.practicePlan.counts:chapterPracticeCounts({preset:'custom',custom:a.practicePlan?.counts});
  if(automatic&&(!counts||Object.keys(counts).some(id=>!kinds.some(k=>k.id===id))||kinds.some(k=>!Number.isInteger(counts[k.id])||counts[k.id]<0)||!Number.isInteger(a.practicePlan.total)||a.practicePlan.total<1||a.practicePlan.total>100||Object.values(counts).reduce((s,n)=>s+n,0)!==a.practicePlan.total))throw Error('章节自动组题数量不匹配');
- if(automatic&&a.practicePlan.configuration){const config=normalizeChapterDefault(a.practicePlan.configuration);if(config.mode!==a.practicePlan.mode||config.total!==a.practicePlan.total||kinds.some(k=>config.mode==='fixed'?config.counts[k.id]!==counts[k.id]:counts[k.id]>0&&!config.enabledKinds.includes(k.id)))throw Error('章节组题与保存配置不匹配');}
+ if(automatic&&a.practicePlan.configuration){const config=normalizeChapterDefault(a.practicePlan.configuration);const totalMatches=config.mode==='fixed'?config.total===a.practicePlan.total:config.total>=a.practicePlan.total;if(config.mode!==a.practicePlan.mode||!totalMatches||kinds.some(k=>config.mode==='fixed'?config.counts[k.id]!==counts[k.id]:counts[k.id]>0&&!config.enabledKinds.includes(k.id)))throw Error('章节组题与保存配置不匹配');}
  const questionRevisions=Object.fromEntries(a.questions.map(q=>[q.sourceId||q.id,q.revision??1]));
  const {groups}=pools(a.subject,a.chapter,a.chapterLayout??1,automatic,questionRevisions),pool=Object.values(groups).flat(),seen=new Set();
  if(a.questions.length!==Object.values(counts).reduce((s,n)=>s+n,0))throw Error('章节练习题量不匹配');
