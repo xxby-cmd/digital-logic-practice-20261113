@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -10,10 +11,10 @@ import {resolveReviewQuestion} from '../scripts/ai-grading.mjs';
 const stable=x=>Array.isArray(x)?x.map(stable):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,stable(x[k])])):x;
 const hash=x=>createHash('sha256').update(JSON.stringify(stable(x))).digest('hex');
 const fixture=JSON.parse(await readFile(new URL('./fixtures/chapter-quality-revisions-20261118.json',import.meta.url),'utf8'));
-test('61修订默认新版本与明确历史版本完整字段一致，不增题号/型/章',()=>{
+test('61修订审定版本与明确历史版本完整字段一致，不增题号/型/章',()=>{
  assert.equal(fixture.items.length,61);
  for(const c of fixture.items){
-  const course=getPracticeCourse(c.subject),current=course.questions.find(q=>q.id===c.id),old=getPracticeCourse(c.subject,{questionRevisions:{[c.id]:c.baseRevision}}).questions.find(q=>q.id===c.id);
+  const base=choiceOptionRevisions[c.subject]?.[c.id]?.base;const course=getPracticeCourse(c.subject,base===c.revision?{questionRevisions:{[c.id]:base}}:undefined),current=course.questions.find(q=>q.id===c.id),old=getPracticeCourse(c.subject,{questionRevisions:{[c.id]:c.baseRevision}}).questions.find(q=>q.id===c.id);
   assert.equal(current.revision,c.revision,c.id);assert.equal(hash(current),c.newQuestionSha256,c.id+'新版全部字段');assert.equal(hash(old),c.baseQuestionSha256,c.id+'历史全部字段');
   assert.equal(current.type,c.type);assert.equal(current.chapter,c.chapter);assert.equal(current.type,old.type);assert.equal(current.chapter,old.chapter);assert.deepEqual(practiceQuestionRevisions[c.id][c.revision],c.patch);
   assert.throws(()=>getPracticeCourse(c.subject,{questionRevisions:{[c.id]:99}}),/版本/);

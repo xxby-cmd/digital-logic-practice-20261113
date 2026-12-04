@@ -1,5 +1,5 @@
 import {examPapers} from './exam-bank.js';
-import {fullExamPapers} from './full-exams.js';
+import {fullExamPapers,fullExamQuestionAtRevision} from './full-exams.js';
 import {courseBanks,getCourse} from './course-banks.js';
 import {sanitizeImportedProgress,mergeProgress,emptyProgress} from './progress.js';
 import {grade,validAnswer,GRADING_VERSION} from './grading.js';
@@ -49,10 +49,10 @@ export function mergeBackup(current,input,subject){
   if(![1,2].includes(snapshotVersion(a)))throw Error('题目快照版本不受支持，请保留原备份。');
   const paper=[...(examPapers[a.subject]||[]),...(fullExamPapers[a.subject]||[])].find(p=>p.id===a.paperId);
   if(!paper||typeof a.id!=='string'||!['active','marking','settled'].includes(a.status)||!a.answers||!a.marks||!Number.isFinite(a.startedAt)||a.deadline!==a.startedAt+EXAM_DURATION)throw Error('考试记录不完整');
-  // 备份是练习数据而不是脚本/新题库；只接受当前试卷快照。
+  // 备份是练习数据而不是脚本/新题库；只接受已发布的原试卷及修订版本快照。
   // Before automatic judging was introduced these same papers were self-marked.
   // Keep those frozen answer sheets restorable without changing their scoring mode.
-  if(!Array.isArray(a.questions)||a.questions.length!==paper.questions.length||!a.questions.every((q,i)=>sameQuestionSnapshot(q,paper.questions[i],snapshotVersion(a)===1)))throw Error('试卷版本不同，请保留原备份');
+  if(!Array.isArray(a.questions)||a.questions.length!==paper.questions.length||!a.questions.every((q,i)=>sameQuestionSnapshot(q,fullExamQuestionAtRevision(a.subject,a.paperId,i,q.revision??1)??paper.questions[i],snapshotVersion(a)===1)))throw Error('试卷版本不同，请保留原备份');
   if(a.status==='settled'){
    if(!a.result||!a.result.scores)throw Error('结算记录不完整');
    let total=0;
@@ -90,7 +90,7 @@ export function mergeBackup(current,input,subject){
    let total=0;for(const q of a.questions){const score=a.result?.scores?.[q.id];if(!Number.isInteger(score)||score<0||score>q.points)throw Error('章节成绩不完整');if(a.marks[q.id]!==score||(q.judge&&automaticCodeScore(a,q)!==score)||(usesAIGrading(a)&&isAIQuestion(q)&&automaticAIScore(a,q)!==score))throw Error('章节成绩与判题记录不一致');if(q.type!=='short'&&score!==(validAnswer(q,a.answers[q.id])&&grade(q,a.answers[q.id],a.gradingVersion??1).correct?q.points:0))throw Error('章节客观成绩不一致');total+=score;}
    if(total!==a.result.total)throw Error('章节总分不一致');
   }
-  if(!room.tests.some(old=>old.id===a.id)){const copy=JSON.parse(JSON.stringify(a));if(copy.status==='marking'){refreshObjectiveMarks(copy);pendingCodeQuestions(copy);pendingAIQuestions(copy);}room.tests.push(copy);}
+  if(!room.tests.some(old=>old.id===a.id)){const copy=JSON.parse(JSON.stringify(a));if(copy.draftPosition&&(!Number.isFinite(copy.draftPosition.savedAt)||!copy.questions.some(q=>q.id===copy.draftPosition.questionId)))delete copy.draftPosition;if(copy.status==='marking'){refreshObjectiveMarks(copy);pendingCodeQuestions(copy);pendingAIQuestions(copy);}room.tests.push(copy);}
  }
  for(const id of Object.keys(courseBanks)){
   const incoming=input.practice[id];if(!incoming||!incoming.records)continue;

@@ -1,5 +1,6 @@
 import {termCatalogue} from './term-candidates.js';
 import {courseTermPlan} from './term-planner.js';
+import {preparedTermNotes} from './reading-term-loader.js';
 import {openSelectionExplanation} from './selection-explainer.js';
 import {uiEscape} from './workbench-ui.js';
 const KEY='course-practice-known-terms-v1';let popover,anchor,listener=false,options={},known={};
@@ -19,10 +20,19 @@ export function bindTermHelp(config){
  options=config;if(typeof document.createElement!=='function')return;hide();
  if(!listener){listener=true;document.addEventListener('click',e=>{const button=e.target.closest?.('[data-term-id]');if(button&&options.enabled){e.preventDefault();display(button);return;}if(popover&&!popover.contains(e.target))hide();});document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});window.addEventListener('scroll',position,true);}
  if(!config.enabled)return;
- const plan=courseTermPlan(config.subject,config.courseQuestions||config.questions||[],known);
- document.querySelectorAll('.exam-question').forEach(article=>{
-  article.querySelector('.term-notes')?.remove();const id=article.querySelector('[data-answer]')?.dataset.answer,q=config.questions?.find(q=>q.id===id);if(!q)return;
-  const selected=plan.byQuestion.get(q.id)||[],row=document.createElement('div');row.className='term-notes';row.innerHTML='<span>名词解释</span>';
+ const articles=[...document.querySelectorAll('.exam-question')];
+ if(!articles.length)return;
+ const ids=new Set(articles.map(article=>article.querySelector('[data-answer]')?.dataset.answer).filter(Boolean));
+ const questions=config.getQuestions?.(ids)||config.questions||[];
+ const visible=new Map(questions.filter(q=>ids.has(q.id)).map(q=>[q.id,q]));
+ if(!visible.size)return;
+ const prepared=new Map([...visible.values()].map(q=>[q.id,preparedTermNotes(config.subject,q,known)]));
+ // Only old/uncompiled questions need the original course-wide calculation.
+ const fallback=[...prepared.values()].some(entries=>!entries)?courseTermPlan(config.subject,config.getCourseQuestions?.()||config.courseQuestions||questions,known):null;
+ articles.forEach(article=>{
+  article.querySelector('.term-notes')?.remove();
+  const id=article.querySelector('[data-answer]')?.dataset.answer,q=visible.get(id);if(!q)return;
+  const selected=fallback?.byQuestion.get(id)||prepared.get(id)||[],row=document.createElement('div');row.className='term-notes';row.innerHTML='<span>名词解释</span>';
   // A future unsupported question is reported by the audit, never padded with
   // unrelated chapter terms or aliases of a term that has exhausted its quota.
   if(selected.length!==2)return;

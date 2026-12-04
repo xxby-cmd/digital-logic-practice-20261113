@@ -29,7 +29,7 @@ test('设置纳入备份恢复，保留本地已有偏好，旧20道记录与新
  assert.throws(()=>mergeBackup(current,{...input,chapterPracticeDefaults:{all:{total:0}}}),/总题量/);
 });
 
-test('设置页面保存后默认开始使用新配置，分科覆盖可恢复继承，不改已有答卷',async()=>{
+test('设置页面保存后综合练习使用新配置，分科覆盖可恢复继承，不改已有答卷',async()=>{
  const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8'),nodes=new Map(),events=new Map(),storage=new Map();
  const old=startChapterTest('network',composeChapterPractice('network',2),1,'original20');
  const key='course-practice-room-v2';storage.set(key,JSON.stringify({version:2,attempts:[],practice:{},tests:[old]}));
@@ -41,12 +41,12 @@ test('设置页面保存后默认开始使用新配置，分科覆盖可恢复�
  node('#practice-default-total').input({target:{value:'30'}});node('[data-save-default-settings]').click();
  assert.equal(JSON.parse(storage.get(key)).chapterPracticeDefaults.all.total,30);
  const go=hash=>{location.hash=hash;events.get('hashchange')();};
- go('#/subjects/network/chapter-start/2');events.get('hashchange')();
+ go('#/subjects/network/chapter-start/2');node('[data-start-option="comprehensive"]').click();events.get('hashchange')();
  let saved=JSON.parse(storage.get(key));assert.equal(saved.tests.length,2);assert.equal(saved.tests[0].questions.length,20);assert.equal(saved.tests[1].questions.length,30);
  go('#/subjects/network/settings');node('mode-fixed').change();
  for(const k of chapterDefaultKinds){node(`count-${k.id}`).value=k.id==='choice'?'4':k.id==='fill'?'2':'0';node(`count-${k.id}`).input();}
  node('[data-save-default-settings]').click();assert.equal(JSON.parse(storage.get(key)).chapterPracticeDefaults.network.total,6);
- go('#/subjects/network/chapter-start/2');events.get('hashchange')();saved=JSON.parse(storage.get(key));assert.equal(saved.tests.at(-1).questions.length,6);assert.equal(saved.tests[0].questions.length,20);
+ go('#/subjects/network/chapter-start/2');node('[data-start-option="comprehensive"]').click();events.get('hashchange')();saved=JSON.parse(storage.get(key));assert.equal(saved.tests.at(-1).questions.length,6);assert.equal(saved.tests[0].questions.length,20);
  go('#/subjects/network/settings');node('[data-reset-default-settings]').click();assert.ok(!JSON.parse(storage.get(key)).chapterPracticeDefaults.network);
  assert.match(node('#app').innerHTML,/value="30"/);
  node('#practice-default-total').input({target:{value:'0'}});node('[data-save-default-settings]').click();assert.match(node('#default-settings-status').textContent,/总题量/);assert.ok(!JSON.parse(storage.get(key)).chapterPracticeDefaults.network);

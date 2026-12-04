@@ -29,8 +29,8 @@ test('已做和正确率覆盖两种练习，合并源题、现行章节和最�
   exercise({questions:[converted],answers:{derived:0},result:{scores:{derived:5}}}),
   exercise({kind:'exam',questions:[{...questions[1],points:10}],answers:{b:0}})
  ];
- assert.deepEqual(summary(records,attempts),{total:6,done:4,correct:1,graded:2,waiting:2,wrong:[q]});
- assert.equal(summary(records,[...attempts,exercise({submittedAt:125})]).correct,2);
+ assert.deepEqual(summary(records,attempts),{total:6,done:5,worked:6,unsubmitted:1,correct:2,graded:3,waiting:2,historical:1,historicalGraded:1,retired:0,wrong:[q]});
+ assert.equal(summary(records,[...attempts,exercise({submittedAt:125})]).correct,3);
 });
 
 test('编辑新草稿或等待重评时保留已做和上一次判分，评阅完成后才替换',()=>{
@@ -44,7 +44,7 @@ test('编辑新草稿或等待重评时保留已做和上一次判分，评阅�
  draft.status='wrong';draft.reviewPending=false;
  notePracticeSubmission(q,draft,70);
  assert.equal(summary({f:draft},[]).wrong[0],q);
- assert.equal(summary({f:{...draft,revision:2}},[]).done,0);
+ const historical=summary({f:{...draft,revision:2}},[]);assert.equal(historical.done,1);assert.equal(historical.historical,1);assert.equal(historical.correct,0);
 });
 
 test('各科章节进度随现有备份恢复，较新判分保留本地草稿',()=>{
@@ -88,4 +88,33 @@ test('在正式构建中从章节进度进入错题，重做隐藏旧答案且�
  script.runInContext(context());
  assert.match(view(),/待巩固 1 题/);
  assert.ok(view().includes(counter));
+});
+
+
+test('旧版组题和归档作答按真实旧评分累计，不用当前选项重判，并去重未提交作答',()=>{
+ const current={id:'current',chapter:'control',type:'single',revision:2,options:['错误','正确'],answer:1};
+ const other={id:'other',chapter:'control',type:'fill',answers:[['a'],['b']]};
+ const unseen={id:'unseen',chapter:'control',type:'short'};
+ const bank={chapters:[{id:'control'}],questions:[current,other,unseen]};
+ const old={...current,revision:1,options:['正确','错误'],answer:0,points:10};
+ const past={subject:'network',kind:'chapter',status:'settled',submittedAt:10,questions:[old],answers:{current:0},result:{scores:{current:10}}};
+ const active={subject:'network',kind:'chapter',status:'active',startedAt:20,questions:[{...current,points:10},{...other,points:10},{...unseen,points:10}],answers:{current:1,other:['a',''],unseen:' '}};
+ const result=chapterStudyProgress('network',bank,{},[past,active,{...active}],{archivedRecords:{'current@1':{revision:1,answer:0,status:'correct',submitted:true,updatedAt:'1970-01-01T00:00:00.005Z'}}}).get('control');
+ assert.equal(result.worked,2);assert.equal(result.done,1);assert.equal(result.unsubmitted,1);assert.equal(result.correct,1);assert.equal(result.graded,1);assert.equal(result.historicalGraded,1);
+ const latest={current:{revision:2,answer:0,submitted:true,status:'wrong',updatedAt:'1970-01-01T00:00:00.030Z'}};
+ const after=chapterStudyProgress('network',bank,latest,[past,active]).get('control');
+ assert.equal(after.correct,0);assert.equal(after.graded,1);assert.equal(after.historicalGraded,0);assert.equal(after.wrong[0].id,'current');
+ const retired={...old,id:'retired'};
+ const unmapped=chapterStudyProgress('network',bank,{},[{...past,questions:[retired],answers:{retired:0},result:{scores:{retired:10}}}]).get('control');
+ assert.equal(unmapped.retired,1);assert.equal(unmapped.worked,0);assert.equal(unmapped.total,3);
+});
+test('仅旧版本的有效作答在现行章计进度，未提交不计正确率，空白/只抽题不计',()=>{
+ const q=questions[2];
+ const archived={
+  'c@1':{revision:1,answer:0,submitted:true,status:'correct'},
+  'a@1':{answer:1,submitted:false},
+  'b@1':{answer:null,submitted:false}
+ };
+ const r=chapterStudyProgress('network',course,{},[],{archivedRecords:archived}).get('control');
+ assert.equal(r.worked,2);assert.equal(r.done,1);assert.equal(r.unsubmitted,1);assert.equal(r.graded,1);assert.equal(r.correct,1);assert.equal(r.historical,1);
 });

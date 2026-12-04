@@ -47,6 +47,24 @@ function pools(subject,chapter,layout=PRACTICE_LAYOUT_VERSION,automatic=false,qu
  return {chapter:c,groups};
 }
 export function chapterPracticeStock(subject,chapter){const {groups}=pools(subject,chapter);return Object.fromEntries(chapterPracticeKinds.map(k=>[k.id,groups[k.id].length]));}
+// The start dialog offers two exact quick plans and the existing configurable
+// comprehensive plan. Reuse the native-type, weighted chapter composer.
+export function chapterStartOptions(subject,chapter,defaultConfig={}){
+ const {groups}=pools(subject,chapter,PRACTICE_LAYOUT_VERSION,true);
+ const stock=Object.fromEntries(automaticKinds.map(k=>[k.id,groups[k.id].length]));
+ const fill=Math.min(5,stock.fill),codeFill=Math.min(5-fill,stock['code-fill']);
+ const definitions=[
+  {id:'choice20',title:'20 道选择题',description:'集中练习选择题',config:normalizeChapterDefault({mode:'fixed',counts:{choice:20}})},
+  {id:'choiceFill',title:'15 道选择 + 5 道填空',description:codeFill&&fill+codeFill===5?'填空含程序填空题':'选择题与填空题结合',config:normalizeChapterDefault({mode:'fixed',counts:{choice:15,fill:5-codeFill,'code-fill':codeFill}})},
+  {id:'comprehensive',title:'综合练习',config:normalizeChapterDefault(defaultConfig)}
+ ];
+ return definitions.map(({id,title,description,config})=>{
+  const available=config.mode==='auto'?config.enabledKinds.reduce((n,k)=>n+stock[k],0):config.total;
+  const shortage=config.mode==='fixed'?automaticKinds.filter(k=>config.counts[k.id]>stock[k.id]).map(k=>`${k.name}需${config.counts[k.id]}道，本章有${stock[k.id]}道`).join('；'):available?'':'本章没有已选题型的题目';
+  const detail=description??(config.mode==='auto'?`沿用现有组合 · 最多 ${Math.min(config.total,available)} 道 · ${automaticKinds.filter(k=>config.enabledKinds.includes(k.id)&&stock[k.id]).map(k=>k.name).join('、')}`:`沿用现有组合 · ${config.total} 道 · ${automaticKinds.filter(k=>config.counts[k.id]).map(k=>k.name+config.counts[k.id]+'道').join('、')}`);
+  return {id,title,description:detail,shortage,plan:{...config,preset:config.mode,allowPartial:id==='comprehensive'}};
+ });
+}
 export function chapterPracticeShortages(subject,chapter,counts){
  const stock=chapterPracticeStock(subject,chapter),missing=[];
  for(const id of ['choice','fill','code'])if(counts[id]>stock[id])missing.push(`${chapterPracticeKinds.find(k=>k.id===id).name}需${counts[id]}道，本章现有${stock[id]}道`);

@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {readWrittenEditor} from '../written-editor.js';
 const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
 const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fieldsSource=source.slice(source.indexOf('function answerFields('),source.indexOf('\nfunction reviewFeedback('));
 const fields=new Function('esc','isProgrammingQuestion','retryCodeDrafts',fieldsSource+';return answerFields;')(esc,()=>false,new Map());
 const readSource=source.slice(source.indexOf('function readAnswer('),source.indexOf('\n',source.indexOf('function readAnswer(')));
-const read=new Function(readSource+';return readAnswer;')();
+const read=new Function('readWrittenEditor',readSource+';return readAnswer;')(readWrittenEditor);
 
 test('结构填空保留行边界，混合普通空继续使用既有输入，禁用与标签完整',()=>{
  const q={id:'input-fidelity',type:'fill',answers:[['next'],['1,2'],['2,4'],['2']],formats:['c-tokens','integer-sequence','integer-set','number']};

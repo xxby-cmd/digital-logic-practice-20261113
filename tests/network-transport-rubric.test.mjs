@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -14,9 +15,9 @@ const stable = value => Array.isArray(value) ? value.map(stable)
     ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value;
 const hash = value => createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const items = new Map(fixture.items.map(item => [item.id, item]));
-const current = getPracticeCourse('network');
+const current = getPracticeCourse('network',{questionRevisions:Object.fromEntries(Object.entries(choiceOptionRevisions.network??{}).map(([id,e])=>[id,e.base]))});
 const historical = getPracticeCourse('network', {
-  questionRevisions: Object.fromEntries(fixture.items.map(item => [item.id, item.baseRevision])),
+  questionRevisions: Object.fromEntries(fixture.entries.map(item => [item.id, item.baseRevision])),
 });
 const byId = new Map(current.questions.map(q => [q.id, q]));
 const oldById = new Map(historical.questions.map(q => [q.id, q]));
@@ -27,7 +28,7 @@ function question(number) {
   const id = typeof number === 'number' ? 'P3-network-3-' + number : number;
   const item = items.get(id), q = byId.get(id);
   assert.ok(item && q, id);
-  assert.equal(q.revision, item.revision, id + '实际默认版本');
+  assert.equal(q.revision, item.revision, id + '实际审定版本');
   assert.equal(hash(q), item.newQuestionSha256, id + '完整真实题面/模型/评分点');
   return q;
 }

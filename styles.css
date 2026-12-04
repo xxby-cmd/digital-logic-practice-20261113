@@ -9,3 +9,64 @@
 .answer-area .fill-row textarea.structured-fill{width:min(100%,480px);min-width:0;min-height:44px;padding:10px 12px;border:1px solid #cfd7e1;border-radius:4px;line-height:1.5;resize:vertical}
 @media(max-width:760px){.answer-area .fill-row textarea.structured-fill{width:100%}}
 .problem-sample{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}.sample-value{min-width:0}.sample-value h4{margin:0 0 6px;font-size:13px;color:#394d61;font-weight:600}.sample-value .problem-code{margin:0;min-height:42px;padding:9px 12px;max-height:280px;overflow:auto}.sample-value .problem-code code{font:inherit}@media(max-width:560px){.problem-sample{grid-template-columns:1fr;gap:9px}}
+
+/* 大题作答：沿用练习室的配色，仅在书面题显示。 */
+.written-editor{width:100%;min-width:0;display:grid;gap:8px}
+.written-editor .answer-label{margin:0;font-weight:650}
+.answer-area .written-editor .written-text{width:100%;min-height:175px;padding:12px 13px;line-height:1.65;resize:vertical;white-space:pre-wrap;font-size:15px}
+.written-tip{margin:0;color:#5e6978;font-size:12px;line-height:1.5}
+.written-math{border:1px solid #dce5ee;border-radius:6px;padding:8px 11px;background:#f8fafc}
+.written-math summary{font-weight:600;cursor:pointer;min-height:28px;line-height:28px}
+.written-math-hint{font-size:12px;font-weight:400;color:#637080;margin-left:5px}
+.written-symbols,.written-templates{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.written-symbol{width:34px;height:34px;border:1px solid #cedbe9;border-radius:4px;background:white;color:#243d5c;font-size:17px;line-height:1}
+.written-symbol:hover,.written-math .btn:hover{background:var(--blue-soft)}
+.written-shortcut{display:flex;align-items:center;gap:5px;font-size:13px}
+.written-preview{max-width:100%;overflow-x:auto;color:#243d5c;min-height:0}
+.written-preview:not(:empty){margin-top:8px;padding:8px;background:white;border:1px solid #dce5ee;border-radius:5px}
+.written-attachments{display:grid;gap:6px;min-width:0}
+.written-drop{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;border:1px dashed #aabece;border-radius:6px;background:#f9fcff;padding:11px}
+.written-drop.dragging{border-color:var(--blue);background:var(--blue-soft)}
+.written-drop span{font-size:12px;color:#536477}
+.written-upload{min-height:36px;color:#1769c2;border-color:#a9c8e9;background:white;cursor:pointer}
+.written-files{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.written-file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#f4f7fa;border:1px solid #e0e8f1;border-radius:5px}
+.written-file-name{flex:1;min-width:90px;overflow-wrap:anywhere;font-weight:500}
+.written-file small{color:#5b6570;white-space:nowrap}
+.written-status{margin:0;color:#365978;font-size:13px;min-height:0;overflow-wrap:anywhere}
+.written-status:empty{display:none}
+.written-editor button:focus-visible,.written-editor a:focus-visible,.written-editor summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:760px){.written-editor .written-text{min-height:145px}.written-symbol{width:38px;height:38px}.written-drop{align-items:flex-start}.written-drop span{flex:1 1 100%}.written-upload{min-height:44px}}
+.written-image-dialog{max-width:min(94vw,900px);max-height:94vh;padding:16px;overflow:auto}.written-image-dialog h2{font-size:15px;overflow-wrap:anywhere;margin:0 0 10px}.written-image-dialog img{display:block;max-width:100%;max-height:74vh;object-fit:contain;margin:0 auto 12px}
+
+/* Chapter draft continuation and the three quick-start choices. */
+
+.draft-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.draft-row-info{min-width:0;flex:1}.draft-row-info h3{margin:0 0 4px;font-size:14px;overflow-wrap:anywhere}.draft-row-info p{margin:0 0 6px;color:var(--muted);font-size:12px;line-height:1.7;overflow-wrap:anywhere}.draft-row-info progress{display:block;width:min(100%,240px);height:6px;accent-color:var(--blue)}.draft-row>.btn{flex-shrink:0;min-height:40px}
+.chapter-start-dialog{width:min(580px,calc(100vw - 32px));max-width:580px;max-height:calc(100dvh - 32px);overflow:auto;padding:22px}.chapter-dialog-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}.chapter-dialog-heading h2{margin:0 0 4px}.chapter-dialog-heading p{margin:0;color:var(--muted)}.chapter-start-dialog h3{font-size:14px;margin:14px 0 8px}
+.chapter-start-options{display:grid;gap:9px}.chapter-start-option{display:grid;gap:4px;text-align:left;width:100%;min-height:68px;padding:12px 15px;border:1px solid #d5dfe9;border-radius:5px;background:white;color:var(--text)}.chapter-start-option strong{font-size:16px;font-weight:600}.chapter-start-option span{color:#596877;font-size:13px}.chapter-start-option:not(:disabled):hover{border-color:var(--blue);background:var(--blue-soft)}.chapter-start-option:not(:disabled):focus-visible,.chapter-start-dialog .btn:focus-visible,.draft-row .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.chapter-start-option:disabled{opacity:1;background:#f5f6f8;color:#59626b}.chapter-option-shortage{color:#875c24;font-size:12px}
+.chapter-draft-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.chapter-draft-actions>.btn{min-height:40px}.exam-toolbar .draft-save-status{font-size:12px;color:#426488;margin-top:4px}
+@media(max-width:760px){.chapter-start-dialog{padding:16px}.chapter-start-option{min-height:64px}.draft-row>.btn{min-height:44px}.chapter-draft-actions{gap:6px;justify-content:flex-start}.chapter-draft-actions>.btn{min-height:36px;padding:5px 8px;font-size:12px}.draft-row-info h3{font-size:13px}.exam-toolbar .draft-save-status{font-size:11px}}
+.number-grid a.current{border-color:#77a9e6;box-shadow:inset 0 0 0 1px #77a9e6;color:#1c65bb}
+
+/* Frozen scores: overview uses both a status symbol and actual point values. */
+.result-overview{padding:22px;margin:18px 0 24px;scroll-margin-top:170px}
+.result-overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.result-overview-heading h2{font-size:19px;margin:0 0 4px}.result-overview-heading p{font-size:13px;color:#566575;margin:0}
+.result-lock-note{font-size:12px;color:#4f657b;background:#f2f6fa;border:1px solid #e0e7ee;border-radius:4px;padding:5px 8px;white-space:nowrap}
+.result-full{--result-bg:#eaf6ef;--result-ink:#23613e;--result-border:#b8ddc5}
+.result-partial{--result-bg:#fff4dd;--result-ink:#825718;--result-border:#e8cd95}
+.result-wrong{--result-bg:#fceced;--result-ink:#a1313c;--result-border:#e8bbc0}
+.result-blank{--result-bg:#f0f2f5;--result-ink:#54606d;--result-border:#cfd7e0}
+.result-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.result-stat{display:flex;flex-direction:column;gap:6px;border:1px solid var(--result-border);background:var(--result-bg);color:var(--result-ink);border-radius:5px;padding:11px 12px;min-width:0}
+.result-stat>span{font-size:13px;font-weight:500;overflow-wrap:anywhere}.result-stat>span b{font-size:15px;margin-right:3px}.result-stat>strong{font-size:27px;line-height:1.25;font-variant-numeric:tabular-nums}.result-stat>strong small{font-size:12px;font-weight:400}
+.result-section-list{display:grid;gap:16px}.result-section{border-top:1px solid var(--line);padding-top:14px}.result-section-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px}.result-section-heading h3{font-size:15px;margin:0}.result-section-heading h3 small{font-size:12px;color:#647180;font-weight:400;margin-left:4px}.result-section-heading>span{font-size:13px;color:#4b5969}.result-section-heading>span strong{font-size:17px;color:#263747;font-variant-numeric:tabular-nums}.result-loss,.result-no-loss{margin-left:9px;font-size:12px;font-weight:500}.result-loss{color:#9e303c}.result-no-loss{color:#276343}
+.result-section-meter{height:5px;border-radius:3px;background:#e9edf2;overflow:hidden;margin:0 0 12px}.result-section-meter span{display:block;height:100%;background:#80a6d0;border-radius:3px}
+.result-tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;max-width:100%}
+.result-tile,.number-grid a.result-full,.number-grid a.result-partial,.number-grid a.result-wrong,.number-grid a.result-blank{background:var(--result-bg);color:var(--result-ink);border:1px solid var(--result-border)}
+.result-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:5px 3px;border-radius:4px;text-decoration:none;line-height:1.35;font-variant-numeric:tabular-nums}
+.result-tile-number{font-weight:600;font-size:14px;display:flex;align-items:center;gap:5px}.result-tile-number>span{font-size:13px}.result-tile small{font-size:12px}
+a.result-tile:hover{box-shadow:0 0 0 1px var(--result-ink);color:var(--result-ink);text-decoration:none}a.result-tile:focus-visible,.number-grid a[class*="result-"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reviewed-card h2 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:7px}.reviewed-card>.muted-note{margin:0 0 10px}
+.reviewed-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;border-top:1px solid var(--line);padding:12px 0}.reviewed-row h3{font-size:14px;margin:0 0 5px;font-weight:500;overflow-wrap:anywhere}.reviewed-row p{font-size:12px;color:#566575;margin:0}.reviewed-score{font-size:19px;font-variant-numeric:tabular-nums;color:#315779;white-space:nowrap}.reviewed-score small{font-size:12px;color:#697a8b;font-weight:400}.older-reviewed summary{font-size:13px;color:#315779;padding:10px 0;cursor:pointer}
+@media(max-width:760px){.result-overview{padding:14px}.result-overview-heading{flex-wrap:wrap}.result-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.result-stat{padding:9px}.result-stat>strong{font-size:23px}.result-tile-grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.result-tile{min-height:48px}.reviewed-row{gap:8px;grid-template-columns:minmax(0,1fr) auto}.reviewed-row>.btn{grid-column:2}.reviewed-score{font-size:17px}.reviewed-row p{font-size:11px}}

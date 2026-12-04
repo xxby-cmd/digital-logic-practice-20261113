@@ -79,16 +79,16 @@ test('服务和模型错误保持待评、不伪造0分；来源核验阻止其�
 });
 test('客户端绑定实际作答/版本/语言，不把错误接口当分数，并可接本机旧服务桥',async()=>{
  const beforeFetch=globalThis.fetch,beforeLocation=globalThis.location;let urls=[];
- try{globalThis.location={protocol:'http:',port:'4174'};globalThis.fetch=async url=>{urls.push(url);return urls.length===1?{status:404}:{status:200,ok:true,json:async()=>({reviews:[receipt(sample,'my answer',3,'java')]})};};
-  const results=await requestAIReviews('structures',[sample],{[sample.id]:'my answer'},{languages:{[sample.id]:'java'}});assert.equal(results[0].score,3);assert.deepEqual(urls,['/api/review','http://127.0.0.1:4175/api/review']);
+ try{globalThis.location={protocol:'http:',port:'4174'};globalThis.fetch=async url=>{urls.push(url);return url.includes('capabilities')||url==='/api/review'?{status:404}:{status:200,ok:true,json:async()=>({reviews:[receipt(sample,'my answer',3,'java')]})};};
+  const results=await requestAIReviews('structures',[sample],{[sample.id]:'my answer'},{languages:{[sample.id]:'java'}});assert.equal(results[0].score,3);assert.deepEqual(urls,['/api/answer-attachment?capabilities=1','http://127.0.0.1:4175/api/answer-attachment?capabilities=1','/api/review','http://127.0.0.1:4175/api/review']);
   globalThis.fetch=async()=>({status:200,ok:true,json:async()=>({reviews:[receipt(sample,'old answer',3)]})});await assert.rejects(()=>requestAIReviews('network',[sample],{[sample.id]:'my answer'}),/不完整/);
   globalThis.fetch=async()=>({status:503,ok:false,json:async()=>({message:'服务暂不可用'})});await assert.rejects(()=>requestAIReviews('network',[sample],{[sample.id]:'my answer'}),/不可用/);
  }finally{globalThis.fetch=beforeFetch;if(beforeLocation===undefined)delete globalThis.location;else globalThis.location=beforeLocation;}
 });
 
 test('全部当前练习与完整卷的AI题目都能按版本解析到一致的可信题面、参考和评分点',async()=>{
- for(const subject of ['network','structures','programming','digital','software','physics']){
-  const questions=[...getPracticeCourse(subject).questions,...fullExamPapers[subject].flatMap(p=>p.questions)].filter(q=>q.type==='short'&&!q.judge);assert.ok(questions.length>0);
+ for(const subject of Object.keys(fullExamPapers).concat(['engineering-economy','ai-intro','xi-theory']).filter((v,i,a)=>a.indexOf(v)===i)){
+  const questions=[...getPracticeCourse(subject).questions,...(fullExamPapers[subject]||[]).flatMap(p=>p.questions)].filter(q=>q.type==='short'&&!q.judge);assert.ok(questions.length>0);
   for(const q of questions){const trusted=await resolveReviewQuestion(subject,{questionId:q.id,revision:q.revision??1,language:'c'});assert.deepEqual({stem:trusted.stem,model:trusted.model,rubric:trusted.rubric},{stem:q.stem,model:q.model,rubric:q.rubric},`${subject}:${q.id}`);}
  }
 });
@@ -97,11 +97,11 @@ test('AI总等待包含Java可信准备与编译证据预算，C和普通简答�
  const beforeFetch=globalThis.fetch,beforeLocation=globalThis.location,beforeTimeout=AbortSignal.timeout,waits=[];
  try{
   globalThis.location={protocol:'http:',port:'4186'};AbortSignal.timeout=ms=>{waits.push(ms);return beforeTimeout(ms);};
-  globalThis.fetch=async(_url,options)=>({ok:true,status:200,json:async()=>({reviews:JSON.parse(options.body).items.map(item=>receipt({...sample,id:item.questionId},item.answer,3,item.language))})});
+  globalThis.fetch=async(url,options)=>url.includes('capabilities')?({ok:true,status:200,json:async()=>({attachmentVersion:1})}):({ok:true,status:200,json:async()=>({reviews:JSON.parse(options.body).items.map(item=>receipt({...sample,id:item.questionId},item.answer,3,item.language))})});
   await requestAIReviews('network',[sample],{[sample.id]:'已答'});
   const code={...sample,coding:true};await requestAIReviews('structures',[code],{[code.id]:'source'});
   await requestAIReviews('structures',[code],{[code.id]:'source'},{languages:{[code.id]:'java'}});
   const batch=Array.from({length:4},(_,i)=>({...code,id:'budget-'+i}));await requestAIReviews('structures',batch,Object.fromEntries(batch.map(q=>[q.id,'source'])),{languages:Object.fromEntries(batch.map(q=>[q.id,'java']))});
-  assert.deepEqual(waits,[240000,265000,420000,960000]);
+  assert.deepEqual(waits,[4000,240000,265000,420000,960000]);
  }finally{AbortSignal.timeout=beforeTimeout;globalThis.fetch=beforeFetch;if(beforeLocation===undefined)delete globalThis.location;else globalThis.location=beforeLocation;}
 });

@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -198,7 +199,7 @@ const changes=new Map(fixture.items.map(item=>[item.id,item]));
 assert.equal(entries.size,103);assert.equal(changes.size,71);
 const oldVersions=Object.fromEntries(fixture.entries.map(entry=>[entry.id,entry.baseRevision]));
 const originals=new Map(getPracticeCourse('network',{questionRevisions:oldVersions}).questions.filter(q=>q.chapter===3).map(q=>[q.id,q]));
-const current=new Map(getPracticeCourse('network').questions.filter(q=>q.chapter===3).map(q=>[q.id,q]));
+const current=new Map(getPracticeCourse('network',{questionRevisions:Object.fromEntries(Object.entries(choiceOptionRevisions.network??{}).map(([id,e])=>[id,e.base]))}).questions.filter(q=>q.chapter===3).map(q=>[q.id,q]));
 
 function installed(id){
  const change=changes.get(id);assert.ok(change,id+' must be in the approved revision list');
@@ -225,7 +226,7 @@ test('运输层103道原创的明确旧版本保留完整字段，不补造原�
  assert.throws(()=>getPracticeCourse('network',{questionRevisions:{'P3-network-3-57':99}}),/版本/);
 });
 
-test('运输层71个审定新版必须已注册并由真实默认入口返回，32个未改题仍精确保留',()=>{
+test('运输层71个审定版本必须已注册并可准确读取，保留此前32道未改题版本',()=>{
  const types={};const weights={};
  for(const item of fixture.items){
   const entry=entries.get(item.id);assert.ok(entry);assert.equal(item.subject,'network');assert.equal(item.baseRevision,1);assert.equal(item.revision,2);
@@ -256,7 +257,7 @@ test('运输层旧40选择与27填空从各自原题语义独立核键，旧缺�
  assert.deepEqual(conditional,['P3-network-3-42','P3-network-3-44','P3-network-3-45','P3-network-3-51','P3-network-3-58'].sort());
 });
 
-test('运输层当前40选择与27填空必须读真实默认题后严格解析、独算、grade，新增57为两空',()=>{
+test('运输层审定40选择与27填空必须读真实审定版本后严格解析、独算、grade，新增57为两空',()=>{
  let choices=0,fills=0,blanks=0,changedObjective=0;
  for(const entry of fixture.entries){const q=changes.has(entry.id)?installed(entry.id):current.get(entry.id);if(q.type==='short')continue;
   const solved=checkObjective(q,originals,'actual-default');assert.equal(solved.legacyAssumption,undefined,q.id+' current default must be self-contained');

@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
@@ -9,7 +10,7 @@ const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const original=new Map(fixture.originalQuestions.map(q=>[q.id,q]));
 const latest=new Map(getPracticeCourse('structures').questions.map(q=>[q.id,q]));
 // Only these two prior revision-2 questions now have revision-3 fill formats.
-const structuredFillHistory={'P2-structures-2-9':2,'P4-structures-2-F-002':2};
+const structuredFillHistory={'P2-structures-2-9':2,'P4-structures-2-F-002':2,...Object.fromEntries(fixture.candidates.filter(c=>choiceOptionRevisions.structures?.[c.id]?.base===c.targetRevision).map(c=>[c.id,c.targetRevision]))};
 const historicalFormats=new Map(getPracticeCourse('structures',{questionRevisions:structuredFillHistory}).questions.map(q=>[q.id,q]));
 const candidate=new Map(fixture.candidates.map(c=>[c.id,c]));
 const p2=n=>`P2-structures-2-${n}`,j=n=>`P4-structures-2-J-${String(n).padStart(3,'0')}`,s=n=>`P4-structures-2-S-${String(n).padStart(3,'0')}`,f=n=>`P4-structures-2-F-${String(n).padStart(3,'0')}`,a=n=>`P4-structures-2-A-${String(n).padStart(3,'0')}`;
@@ -24,7 +25,7 @@ function polynomial(text){const result=new Map();for(const term of text.replace(
 function adjacentCompress(values){return values.filter((v,i)=>i===0||v!==values[i-1]);}
 function candidateSingleConcepts(){return {'P-S-01':'前驱的next及后继的prev',[j(7)]:'正确',[j(11)]:'正确',[j(14)]:'正确',[s(6)]:'s->prev=q; s->next=p; q->next=s; p->prev=s;',[s(10)]:'顺序存储',[s(13)]:'数组下标或游标',[s(16)]:'链接字段的存储开销',[s(17)]:'每个原有不同值保留一次且仍有序'};}
 
-test('便携夹具80原创及24上一轮修订锁定，仅两道格式升级题显式读取旧2版',()=>{
+test('便携夹具80原创及24上一轮修订锁定，后续格式及选项升级显式读取审定版本',()=>{
  assert.equal(fixture.authorityHtmlSha256,'f4cd9e12ce7679cdb273ab4bfa769004e1ba581bd8034e21c785d75e0d14b29d');
  assert.equal(fixture.originalQuestions.length,80);assert.equal(fixture.candidates.length,24);assert.ok(fixture.originalQuestions.every(q=>!q.reference&&!q.id.startsWith('YAN-')));assert.ok(fixture.candidates.every(c=>!c.question.reference&&!c.id.startsWith('YAN-')));
  assert.equal(hash(fixture.originalQuestions),'c4892f8ffa538a12423099a3d2cd2517b849248deb89a73e18afe3fa6821e8ed');
@@ -33,7 +34,7 @@ test('便携夹具80原创及24上一轮修订锁定，仅两道格式升级题�
  for(const item of fixture.originalQuestions){assert.deepEqual(historical.get(item.id),item,item.id+'原字段/历史版本');const row=fixture.ledger.find(x=>x.id===item.id);assert.ok(row&&row.mechanism&&row.independentCheck);assert.equal(hash(item),row.questionSha256);}
  const explicitlyHistorical=[];
  for(const c of fixture.candidates){assert.deepEqual(c.previous,original.get(c.id));assert.equal(c.targetRevision,c.baseRevision+1);assert.equal(c.question.id,c.id);assert.equal(c.question.type,c.previous.type);assert.equal(c.question.chapter,2);assert.equal(c.question.revision,c.targetRevision);if(Object.hasOwn(structuredFillHistory,c.id))explicitlyHistorical.push(c.id);revised(c.id);}
- assert.deepEqual(explicitlyHistorical.sort(),Object.keys(structuredFillHistory).sort(),'历史读取仅覆盖本轮实际升级的两道旧2版');
+ assert.deepEqual(explicitlyHistorical.sort(),Object.keys(structuredFillHistory).sort(),'历史读取仅覆盖实际后续升级的审定版本');
 });
 
 test('20判断独立概念审读后核实际选项/grade，保留关键约束而非数字归一粗删',()=>{

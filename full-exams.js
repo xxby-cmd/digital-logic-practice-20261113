@@ -4,6 +4,7 @@ import {newCourseExams} from './new-course-exams.js';
 import {probabilityExam} from './exam-probability.js';
 import {databaseExam} from './exam-database.js';
 import {physicsB1Exam} from './exam-physics-b1.js';
+import {choiceOptionAtRevision} from './choice-option-revisions.js';
 const intakeExams={probability:probabilityExam,database:databaseExam,'physics-b1':physicsB1Exam};
 function summarizeGroups(questions){
  const sections=new Map();
@@ -69,5 +70,10 @@ const digital=[
  written('设计题',8,'用8选1数据选择器实现四位8421BCD输入ABCD的判别函数：十进制值为3、6或9时F=1，其余合法数字F=0，非法BCD为无关。选择端S2S1S0=ABC，列D0至D7的一种连接，器件正常使能。','D0=0，D1=D，D2=0，D3=D′，D4=D，D5=0，D6=0，D7=0。合法3对应ABC001且D1，6对应011且D0，9对应100且D1；后面非法地址可取0。',['地址余因子','3/6/9','非法项']),
  written('设计题',12,'用4位同步二进制计数器设计模6计数器，要求最高位Q3的占空比1/3。器件在有效沿若低有效LOAD=0则并行装入，否则计数。可任取6个连续状态，不考虑自启动。给状态图、装入数据、控制式及终端进位信号。','选0100→0101→0110→0111→1000→1001→0100。数据固定0100；终端T=Q3Q2′Q1′Q0，在1001时LOAD=T′，下一沿装4；其余计数。计数使能开、异步清零保持无效，外部终端进位T；Q3高占8、9两状态，2/6=1/3。不能直接用只在1111有效的器件进位替代T。',['六状态','同步装4及控制','进位和占空比'])
 ];
-export const fullExamPapers={network:[assemble('network')],structures:[assemble('structures')],programming:[assemble('programming')],digital:[make('digital',digital)],physics:[make('physics',newCourseExams.physics)],software:[make('software',newCourseExams.software)],
+const originalFullExamPapers={network:[assemble('network')],structures:[assemble('structures')],programming:[assemble('programming')],digital:[make('digital',digital)],physics:[make('physics',newCourseExams.physics)],software:[make('software',newCourseExams.software)],
  ...Object.fromEntries(Object.entries(intakeExams).map(([subject,questions])=>[subject,[make(subject,questions)]]))};
+export const fullExamPapers=Object.fromEntries(Object.entries(originalFullExamPapers).map(([subject,papers])=>[subject,papers.map(p=>({...p,questions:p.questions.map(q=>choiceOptionAtRevision(subject,q))}))]));
+export function fullExamQuestionAtRevision(subject,paperId,index,revision){
+ const q=originalFullExamPapers[subject]?.find(p=>p.id===paperId)?.questions[index];
+ return q?choiceOptionAtRevision(subject,q,revision):undefined;
+}

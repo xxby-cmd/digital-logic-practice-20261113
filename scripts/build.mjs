@@ -14,11 +14,15 @@ import {publicCodeCases} from './public-code-cases.mjs';
 await mkdir('dist',{recursive:true});
 const modules=["bank-revisions.js","bank.js","question-factory.js","new-course-questions.js","bank-physics.js","bank-software.js","course-banks.js","fill-answer-formats.js","grading.js","study-progress.js","ai-grading.js","progress.js","diagrams.js","sessions.js","exam-bank.js","bank-c-expressions.js","c-expressions-guides.js","bank-c-control.js","c-control-guides.js","bank-c-functions.js","c-functions-guides.js","bank-c-pointers.js","c-pointers-guides.js","bank-c-records.js","c-records-guides.js","bank-c-preprocessor.js","c-preprocessor-guides.js","bank-c-introduction.js","bank-c-basics.js","c-basics-guides.js","bank-c-files.js","c-file-availability.js","c-files-guides.js","ds-linear-task-guides.js","ds-string-task-guides.js","ds-array-task-guides.js","ds-intro-task-guides.js","ds-graph-task-guides.js","ds-tree-task-guides.js","ds-sort-task-guides.js","ds-search-task-guides.js","ds-analysis-task-guides.js","ds-string-quality-task-guides.js","ds-array-quality-task-guides.js","ds-coding-task-guides.js","java-algorithm-task-guides.js","java-task-guides.js","java-reading.js","java-coding-catalog.js","legacy-coding.js","coding-catalog.js","new-course-exams.js","full-exams.js","practice-extra.js","expanded-practice.js","reference-bank.js","bank-wave-02.js","bank-wave-03.js","bank-wave-04.js","bank-wave-05.js","bank-wave-06.js","bank-wave-07.js","bank-wave-08.js","bank-network-control.js","bank-network-wireless.js","bank-network-dataplane.js","bank-network-security.js","bank-network-multimedia.js","study-priorities.js","question-language.js","practice-library.js","subjects.js","chapter-tests.js","practice-types.js","chapter-practice.js","room-progress.js","coding-task-guides.js","code-editor.js","workbench-ui.js","selection-explainer.js","term-notes.js","term-glossary.js","new-course-terms.js","term-candidates.js","term-planner.js","term-help.js","app.js"];
 const overrides={};
+modules.splice(modules.indexOf('grading.js'),0,'written-answer.js');
+modules.splice(modules.indexOf('app.js'),0,'written-editor.js');
 modules.splice(modules.indexOf('bank-software.js'),0,'bank-software-chapter-practice.js');
 modules.splice(modules.indexOf('course-banks.js'),0,'bank-probability.js','bank-database.js','bank-physics-b1.js');
 modules.splice(modules.indexOf('course-banks.js'),0,'bank-engineering-practice.js','bank-engineering-economy.js','bank-ai-intro-practice.js','bank-ai-intro.js','bank-xi-theory-practice.js','bank-xi-theory.js');
 modules.splice(modules.indexOf('full-exams.js'),0,'exam-probability.js','exam-database.js','exam-physics-b1.js');
 modules.splice(modules.indexOf('term-candidates.js'),0,'intake-term-notes.js');
+modules.splice(modules.indexOf('term-help.js'),0,'reading-term-data.js','reading-term-loader.js');
+modules.splice(modules.indexOf('full-exams.js'),0,'choice-option-revisions.js');
 modules.splice(modules.indexOf('practice-library.js'),0,'intake-practice.js','bank-c-tail-practice.js','bank-physics-chapter-practice.js','bank-physics-wave-interference.js','bank-physics-diffraction.js','bank-physics-polarization.js','bank-physics-relativity.js','bank-physics-quantum.js');
 let localReferences={};
 let localReferenceRevisions={};
@@ -48,7 +52,9 @@ if(process.argv.includes('--local')){
   overrides['bank-revisions.js']=source.slice(0,start)+'export const practiceQuestionRevisions='+JSON.stringify({...practiceQuestionRevisions,...revisions})+';'+source.slice(end);
  }
 }
-auditReadingTerms(localReferences,{referenceRevisions:localReferenceRevisions,localQuestionWording});
+const compiledPlans={};
+auditReadingTerms(localReferences,{referenceRevisions:localReferenceRevisions,localQuestionWording,compiledPlans});
+overrides['reading-term-data.js']='export const readingTermData='+JSON.stringify(compiledPlans).replaceAll('<','\\u003c')+';\n';
 modules.splice(modules.indexOf('code-editor.js'),0,'coding-samples.js');
 const samples={};
 for(const {id} of subjects){

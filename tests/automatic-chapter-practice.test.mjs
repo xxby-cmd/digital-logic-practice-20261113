@@ -59,16 +59,19 @@ test('自动练习草稿和首次成绩可恢复，提交后再核对，不计�
  const changed=structuredClone(a);changed.practicePlan.total=19;assert.throws(()=>validateChapterPracticeSnapshot(changed),/数量/);
 });
 
-test('网站章节开始入口直接生成20题，刷新恢复原批次，旧自定义入口仍可使用',async()=>{
+test('章节开始先选择题型，再生成原有20题；回到弹窗不自动覆盖或新建草稿',async()=>{
  const html=await readFile(new URL('../dist/index.html',import.meta.url),'utf8'),nodes=new Map(),events=new Map(),storage=new Map();
  const node=selector=>{if(!nodes.has(selector))nodes.set(selector,{innerHTML:'',dataset:{},addEventListener(name,fn){this[name]=fn;},setAttribute(){}});return nodes.get(selector);};
  const location={hash:'#/subjects/network'},context=createContext({document:{title:'',querySelector:node,querySelectorAll:()=>[]},window:{addEventListener:(name,fn)=>events.set(name,fn)},location,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setTimeout,clearTimeout,console});
  new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]).runInContext(context);
  assert.match(node('#app').innerHTML,/#\/subjects\/network\/chapter-start\/2/);assert.match(node('#app').innerHTML,/自定义组题/);
- location.hash='#/subjects/network/chapter-start/2';events.get('hashchange')();events.get('hashchange')();
+ location.hash='#/subjects/network/chapter-start/2';events.get('hashchange')();
+ assert.match(node('#app').innerHTML,/选择练习题型/);assert.match(node('#app').innerHTML,/20 道选择题/);assert.match(node('#app').innerHTML,/15 道选择 \+ 5 道填空/);assert.match(node('#app').innerHTML,/综合练习/);
+ assert.equal(JSON.parse(storage.get('course-practice-room-v2')||'{"tests":[]}').tests.length,0);
+ node('[data-start-option="comprehensive"]').click();events.get('hashchange')();
  const key='course-practice-room-v2',room=JSON.parse(storage.get(key));assert.equal(room.tests.length,1);assert.equal(room.tests[0].questions.length,20);
  assert.match(location.hash,/\/test\//);assert.equal((node('#app').innerHTML.match(/class="card exam-question"/g)||[]).length,20);
- assert.ok(!node('#app').innerHTML.includes('快捷选择'));assert.ok(!node('#app').innerHTML.includes('参考答案与解析'));assert.ok(!node('#app').innerHTML.includes('知识点'));
+ assert.ok(!node('#app').innerHTML.includes('选择练习题型'));assert.ok(!node('#app').innerHTML.includes('参考答案与解析'));assert.ok(!node('#app').innerHTML.includes('知识点'));
  assert.match(node('#app').innerHTML,/question-type-heading/);events.get('hashchange')();assert.equal(JSON.parse(storage.get(key)).tests.length,1);
- location.hash='#/subjects/network/chapter-start/2';events.get('hashchange')();assert.equal(JSON.parse(storage.get(key)).tests.length,1);
+ location.hash='#/subjects/network/chapter-start/2';events.get('hashchange')();assert.equal(JSON.parse(storage.get(key)).tests.length,1);assert.doesNotMatch(node('#app').innerHTML,/草稿/);assert.match(node('#app').innerHTML,/继续练习（0\/20）/);
 });

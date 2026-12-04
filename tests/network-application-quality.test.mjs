@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -87,10 +88,10 @@ for(const c of fixture.cases){
   // This is an explicit compatibility snapshot, not independent answer proof.
   if(q.type==='single')accepted(q,c.original.answer);else if(q.type==='fill')accepted(q,c.original.answers.map(v=>v[0]));else assert.equal(grade(q,c.original.model).status,'review');
  });
- test('应用层默认新版必须实际接入：'+c.id+' revision'+c.revision,t=>{
-  const q=defaultQuestion(c.id);assert.ok(q);const registered=Object.hasOwn(practiceQuestionRevisions[c.id]||{},String(c.revision));
+ test('应用层审定版本必须实际可读取：'+c.id+' revision'+c.revision,t=>{
+  const latest=defaultQuestion(c.id),base=choiceOptionRevisions.network?.[c.id]?.base;const q=base===c.revision?getPracticeCourse('network',{questionRevisions:{[c.id]:base}}).questions.find(q=>q.id===c.id):latest;assert.ok(q);const registered=Object.hasOwn(practiceQuestionRevisions[c.id]||{},String(c.revision));
   if(!registered&&(q.revision??1)===c.baselineRevision){t.skip('完整候选尚未注册；不计实际交付验证通过');return;}
-  assert.equal(q.revision,c.revision,'注册后必须由默认入口返回新版本，不允许回退旧题/改读候选充交付');
+  assert.equal(q.revision,c.revision,'注册后必须保留审定版本，不能改读外部候选代替');
   const expected={...c.proposed,practiceWeight:practiceWeight('network',c.proposed)};assert.deepEqual(canonical(q),canonical(expected));checkNew(q);
  });
 }

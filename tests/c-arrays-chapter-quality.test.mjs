@@ -7,7 +7,7 @@ const question=(id,revision)=>getPracticeCourse('programming',revision?{question
 
 test('数组章候选比较与未初始化边界明确，填空只按给定空位校验',()=>{
  const init=question('P3-programming-6-2'),min=question('P3-programming-6-22'),dedup=question('6-02');
- assert.match(init.options[init.answer],/a的后三项初始化为0.*b的对应元素没有初始化/);
+ assert.match(init.options[init.answer],/a后三项为0.*b后三项未初始化/);
  assert.equal(min.options[min.answer],'4、4、2');
  assert.equal(dedup.rubric.length,3);
  assert.equal(question('6-02',1).rubric.length,4);

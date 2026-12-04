@@ -32,5 +32,5 @@ test('只有子表的广义表问法与“能，例如(())”的选项一致',()
  const raw=getPracticeCourse('structures').questions.find(q=>q.id==='P4-structures-5-S-016');
  const shown=clarifyQuestionWording(raw);
  assert.match(shown.stem,/可以有元素吗/);
- assert.equal(shown.options[shown.answer],'能，例如(())');
+ assert.match(shown.options[shown.answer],/^能，例如\(\(\)\)/); assert.ok(shown.options[shown.answer].includes('长度为1'));
 });

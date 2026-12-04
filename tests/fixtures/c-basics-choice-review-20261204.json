@@ -1,0 +1,82 @@
+{
+  "C6B-programming-2-S-005": {
+    "revision": 2,
+    "stemHash": "75efbca0d297d600ee919a57e76abcc86d8f212984108f96009d3f99893bab39",
+    "expectedText": "count尚未初始化就被读取"
+  },
+  "C6B-programming-2-S-008": {
+    "revision": 2,
+    "stemHash": "de786f60c1704f124e647792eafb0b4334a4b8fe26cf500078c759f65b5bc38f",
+    "expectedText": "两段代码最终n值相同，前者初始化，后者赋值"
+  },
+  "C6B-programming-2-S-018": {
+    "revision": 2,
+    "stemHash": "e0eb91824111ebfcfd40f128f1d33de78b450120cf30298a1aa1e3d8586541c0",
+    "expectedText": "''"
+  },
+  "C6B-programming-2-S-026": {
+    "revision": 2,
+    "stemHash": "6a11447b30bacae9365650f5c6eff090109eca9e391f43cc2e1748a5a231df98",
+    "expectedText": "类型能表示某个量级，不代表同量级的每个小数都可精确保存"
+  },
+  "C6B-programming-2-S-027": {
+    "revision": 2,
+    "stemHash": "4315af35cd344d0fd97d6e47b828db963baa469d531bfb0c11f83879dcd72e05",
+    "expectedText": "printf(\"%d\",a); double b=2.5;"
+  },
+  "C6B-programming-2-S-030": {
+    "revision": 2,
+    "stemHash": "25d4c5d3b290d4d5091c43ff54cdfcec9093b0ae81e6ed904c1653e1d77053b5",
+    "expectedText": "1.25 2.50"
+  },
+  "C6B-programming-2-S-034": {
+    "revision": 3,
+    "stemHash": "3111721734f54f11b82038b308a88faa7799a6760bd0818c427266c1c9b4d1f9",
+    "expectedText": "7"
+  },
+  "C6B-programming-2-S-038": {
+    "revision": 2,
+    "stemHash": "673c2b97eb55205de313a94016bfdb84d66afaed90a6c6a41cb4f1cb193f5b18",
+    "expectedText": "16"
+  },
+  "C6B-programming-2-S-039": {
+    "revision": 2,
+    "stemHash": "0f6d2a438632efc277f51d842f1462986dbcf02db4e49753e9fe4dfddbfe6669",
+    "expectedText": "10"
+  },
+  "C6B-programming-2-S-042": {
+    "revision": 2,
+    "stemHash": "f94bff894027461e0709da9f4183ac7644b645ee19c793fad891f018c78a9a78",
+    "expectedText": "原输入的三个字符，不附加\\0"
+  },
+  "C6B-programming-2-S-045": {
+    "revision": 2,
+    "stemHash": "c75542614ea1d7f45d405ea963b0b0511c8f51cb7765c555bb74a8c11169ad1f",
+    "expectedText": "int"
+  },
+  "C6B-programming-2-S-056": {
+    "revision": 2,
+    "stemHash": "215134595a6f7eb0379307d02bda0ffda73304c1dcae2f10f5d3696eadc5e714",
+    "expectedText": "%zu"
+  },
+  "C6B-programming-2-S-057": {
+    "revision": 2,
+    "stemHash": "f46586dc92598f32c2ed1a99c5ae542e58a0ca9b2e8af9081dfba6a4f173313c",
+    "expectedText": "<math.h>"
+  },
+  "C6B-programming-2-S-058": {
+    "revision": 2,
+    "stemHash": "2ff974f159a6375b9f6195a029f5c7901bf57d5e86835399c549ba228882e80c",
+    "expectedText": "读入温度，计算换算值，输出结果"
+  },
+  "C6B-programming-2-S-059": {
+    "revision": 2,
+    "stemHash": "5b5aad3bce1d0f7124adef264c135157aac85089c93964877496485c9c620116",
+    "expectedText": "两条声明在同一作用域定义同名对象且类型冲突"
+  },
+  "C6B-programming-2-S-060": {
+    "revision": 2,
+    "stemHash": "d5942c534fe42f4ed80c66a290276c0c3985d7c5129c79020ce29c966079ba29",
+    "expectedText": "char word[6];"
+  }
+}

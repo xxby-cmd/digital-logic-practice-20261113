@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -27,11 +28,15 @@ test('计网完整目录保留，原18控制题迁章与新增两章相互独立
  assert.throws(()=>getPracticeCourse('network',{layout:99}),/版本/);
 });
 
-test('迁章前实际构建的合成备份恢复原题、草稿及首次成绩，纯归类不归档答案',()=>{
+test('迁章前实际构建的合成备份恢复原题、草稿及首次成绩，纯归类不归档答案，内容修订仅归档实际旧版',()=>{
  assert.ok(fixture.tests.some(a=>a.questions.some(q=>moved.includes(q.id))));
  const restored=mergeBackup(empty(),fixture);assert.deepEqual(restored.tests,fixture.tests);
- assert.deepEqual(restored.practice.network.records,fixture.practice.network.records);
- assert.equal(restored.practice.network.archived,undefined);
+ const active=restored.practice.network.records,archived=restored.practice.network.archived??{};
+ for(const [id,r] of Object.entries(fixture.practice.network.records)){
+  const latest=getPracticeCourse('network').questions.find(q=>q.id===id);
+  if((latest.revision??1)===(r.revision??1))assert.deepEqual(active[id],r,id+'纯归类保留作答');
+  else {assert.equal(choiceOptionRevisions.network?.[id]?.base,r.revision??1);assert.equal(active[id],undefined);assert.deepEqual(archived[id+'@'+(r.revision??1)],r,id+'保留旧版作答');}
+ }
  assert.equal(mergeBackup(restored,fixture).tests.length,2);assert.equal(totalPoints(restored.tests),0);
  const latest=composeChapterTest('network',4);assert.equal(latest.chapterLayout,PRACTICE_LAYOUT_VERSION);
  assert.ok(latest.questions.every(q=>q.chapter===4&&!moved.includes(q.id)));

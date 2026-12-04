@@ -1,5 +1,6 @@
 import {reviseQuestionLanguage} from './question-language.js';
 import {practiceQuestionAtRevision,practiceQuestionRevisions} from './bank-revisions.js';
+import {choiceBaseRevision,choiceOptionAtRevision} from './choice-option-revisions.js';
 import {hasJudgeContract} from './coding-catalog.js';
 import {practiceWeight} from './study-priorities.js';
 import {getCourse} from './course-banks.js';
@@ -63,7 +64,8 @@ export function getPracticeCourse(subject,{layout=PRACTICE_LAYOUT_VERSION,questi
  const questions=qs.map(original=>{
   const base=reviseQuestionLanguage(original);
   const latest=revisionedDsTaskGuides[base.id];
-  const selected=questionRevisions[base.id]??latest?.revision;
+  const requested=questionRevisions[base.id];
+  const selected=choiceBaseRevision(subject,base.id,requested)??latest?.revision;
   const guide=dsTaskGuide(base.id,selected);
   // An older coding guide may use the base text while a newer guide has a
   // separate content patch. Select the exact guide before applying that patch.
@@ -73,7 +75,7 @@ export function getPracticeCourse(subject,{layout=PRACTICE_LAYOUT_VERSION,questi
   if(latest&&!guide&&revision!==(source.revision??1))throw Error('题目版本不受支持，请保留原备份。');
   const task=guide?{...source,stem:guide.publicStatement,revision:guide.revision,coding:true,...(guide.manualReview?{manualReview:true}:{}),...(guide.rubric?{rubric:guide.rubric}:{}),model:source.model+'\n\n参考实现：\n```c\n'+guide.solution+'\n```'}:source;
   const q=subject==='network'&&layout===2&&controlQuestionIds.has(task.id)?{...task,chapter:'control',legacyChapters:[...(task.legacyChapters||[]),4]}:task;
-  return {...q,...(hasJudgeContract(q.id,q.revision??1)?{judge:!q.manualReview}:{}),coding:q.coding===true||(q.coding!==false&&q.type==='short'&&subject==='programming'&&/编写|实现|补全|补齐|代码|程序|函数/.test(q.stem)),practiceWeight:practiceWeight(subject,q)};
+  return choiceOptionAtRevision(subject,{...q,...(hasJudgeContract(q.id,q.revision??1)?{judge:!q.manualReview}:{}),coding:q.coding===true||(q.coding!==false&&q.type==='short'&&subject==='programming'&&/编写|实现|补全|补齐|代码|程序|函数/.test(q.stem)),practiceWeight:practiceWeight(subject,q)},requested);
  });
  return {questions,chapters:chapters.map(c=>({...c,count:questions.filter(q=>String(q.chapter)===String(c.id)).length,target:chapterTargets[subject]??defaultChapterTarget}))};
 }

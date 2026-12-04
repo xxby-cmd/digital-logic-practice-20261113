@@ -1,3 +1,4 @@
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -21,14 +22,14 @@ const stable = value => Array.isArray(value) ? value.map(stable)
 const hash = value => createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const entries = new Map(fixture.entries.map(row => [row.id, row]));
 const items = new Map(fixture.items.map(row => [row.id, row]));
-const current = new Map(getPracticeCourse('structures').questions.filter(q => String(q.chapter) === '4' && !q.reference).map(q => [q.id, q]));
+const current = new Map(getPracticeCourse('structures',{questionRevisions:Object.fromEntries(Object.entries(choiceOptionRevisions.structures??{}).map(([id,e])=>[id,e.base]))}).questions.filter(q => String(q.chapter) === '4' && !q.reference).map(q => [q.id, q]));
 const historical = new Map(getPracticeCourse('structures', {
   questionRevisions: Object.fromEntries(fixture.entries.map(row => [row.id, row.baseRevision])),
 }).questions.map(q => [q.id, q]));
 const programIds = [4, 6, 7, 8, 9].map(n => `P4-structures-4-D-${String(n).padStart(3, '0')}`);
 const literalIds = [4, 12, 13, 14, 15].map(n => `P4-structures-4-F-${String(n).padStart(3, '0')}`);
 
-test('串33道真实默认修订与80道完整旧题锁定字段和SHA，其余47题保持', () => {
+test('串33道审定修订与80道完整旧题锁定字段和SHA，保留此前47道未改版本', () => {
   assert.equal(fixture.baselineHtmlSha256, '9f13d426e53366c89c08f9478d16dc5e1c196da0941c900d302bb71f782786f0');
   assert.equal(fixture.chapter, 4);
   assert.equal(fixture.originalCount, 80);

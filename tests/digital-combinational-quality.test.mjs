@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {getPracticeCourse} from '../practice-library.js';
 import {practiceQuestionRevisions} from '../bank-revisions.js';
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import {grade} from '../grading.js';
 import {diagram} from '../diagrams.js';
 
@@ -139,13 +140,13 @@ test('all 92 original question versions match reviewed fingerprints and have ind
  assert.equal(new Set(observations.map(x=>x.id)).size,92);
 });
 
-function latestCheck(id,pattern,solve){test(id+' registered revision 2 default is solved from its actual public statement',t=>{
- const q=latest.get(id);assert.ok(q,id);
+function latestCheck(id,pattern,solve){test(id+' registered revision 2 is solved from its actual historical statement',t=>{
+ const q=choiceOptionRevisions.digital?.[id]?.base===2?getPracticeCourse('digital',{questionRevisions:{[id]:2}}).questions.find(q=>q.id===id):latest.get(id);assert.ok(q,id);
  if(!practiceQuestionRevisions[id]?.[2]){assert.equal(q.revision??1,1);newObservations.push({id,status:'candidate only; not registered'});t.skip('candidate is unregistered; local candidate verification is separate');return;}
- assert.equal(q.revision,2,id+' registered revision must be the real default');assert.match(norm(q.stem),pattern,id+' revised meaning needs re-audit');const solved=solve(q,norm(q.stem));
+ assert.equal(q.revision,2,id+' registered reviewed revision must remain available');assert.match(norm(q.stem),pattern,id+' revised meaning needs re-audit');const solved=solve(q,norm(q.stem));
  if(q.type==='single'){assert.equal(grade(q,solved.answer).correct,true);for(let i=0;i<q.options.length;i++)if(i!==solved.answer)assert.equal(grade(q,i).correct,false);}
  else{const a=solved.answer.map(String);assert.equal(grade(q,a).correct,true);assert.equal(grade(q,a.map((x,i)=>q.formats?.[i]==='number'?'+'+Number(x).toFixed(3):x.replaceAll("'",'′'))).correct,true);assert.equal(grade(q,a.map(()=> '__wrong__')).correct,false);}
- newObservations.push({id,revision:q.revision,status:'installed real default verified',...solved});
+ newObservations.push({id,revision:q.revision,status:'installed registered version verified',...solved});
 });}
 latestCheck('P4-digital-4-F-002',/一位全减器计算A-B-Bin.*A和B同时接到输入X.*差输出D=.*借位Bout=/,(q,s)=>{
  const all=rows(2).map(([x,bi])=>{const exact=x-x-bi,bo=Number(exact<0);return {X:x,Bin:bi,D:exact+2*bo,Bout:bo};});for(const r of all){assert.equal(r.D,r.Bin);assert.equal(r.Bout,r.Bin);}assert.equal(q.answers.length,2);return {answer:['Bin','Bin'],method:'enumerate X/Bin after applying A=B=X; use D-2Bout=-Bin',rows:all};

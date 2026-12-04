@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {getPracticeCourse} from '../practice-library.js';
 import {practiceQuestionRevisions} from '../bank-revisions.js';
+import {choiceOptionRevisions} from '../choice-option-revisions.js';
 import {grade} from '../grading.js';
 
 // These oracles use the statement, Boolean evaluation and exhaustive cubes.
 // Published answer fields are only passed to grade, never used as oracle input.
 const reviewedRevisions={
+ ...Object.fromEntries(Object.entries(choiceOptionRevisions.digital??{}).map(([id,e])=>[id,e.base])),
  'P4-digital-2-S-011':1,'P4-digital-2-F-007':1,'P4-digital-2-F-009':1,
  'P4-digital-2-F-012':1,'P4-digital-2-F-016':1,'P4-digital-2-F-017':1,
  'P4-digital-2-R-003':2,'P4-digital-2-C-005':1

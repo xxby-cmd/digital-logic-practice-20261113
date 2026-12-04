@@ -1,5 +1,6 @@
 import {runCodexText} from './codex-text.mjs';
 import {handleReview} from './ai-grading.mjs';
+import {handleAnswerAttachment} from './answer-attachments.mjs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -36,7 +37,7 @@ export function createExplainHandler({generate=runCodexExplanation,now=Date.now}
  };
 }
 export const handleExplain=createExplainHandler();
-export function createExplanationBridge(sitePort=4174){return http.createServer((req,res)=>{if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"service":"course-explanation"}');return;}if(req.url==='/api/explain')return handleExplain(req,res,sitePort);if(req.url==='/api/review')return handleReview(req,res,sitePort);res.writeHead(404);res.end();});}
+export function createExplanationBridge(sitePort=4174,{review=handleReview,attachments=handleAnswerAttachment}={}){return http.createServer((req,res)=>{if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});res.end('{"service":"course-explanation"}');return;}if(req.url==='/api/explain')return handleExplain(req,res,sitePort);if(req.url==='/api/review')return review(req,res,sitePort);if(new URL(req.url,'http://localhost').pathname==='/api/answer-attachment')return attachments(req,res,sitePort);res.writeHead(404);res.end();});}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const sitePort=Number(process.env.PORT||4174),port=Number(process.env.EXPLAIN_PORT||sitePort+1);
  createExplanationBridge(sitePort).listen(port,'127.0.0.1',()=>console.log(`解释服务已在本机启动：${port}`));

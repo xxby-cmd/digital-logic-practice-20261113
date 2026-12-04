@@ -28,10 +28,21 @@ export function submitExam(attempt,now=Date.now()){
  return attempt;
 }
 export function expireExam(attempt,now=Date.now()){if(attempt?.status==='active'&&Number.isFinite(attempt.deadline)&&now>=attempt.deadline)submitExam(attempt,now);return attempt;}
+export function chapterDrafts(attempts,subject,chapter){
+ return attempts.filter(a=>a.kind==='chapter'&&a.status==='active'&&(!subject||a.subject===subject)&&(chapter===undefined||String(a.chapter)===String(chapter))).slice().sort((a,b)=>(b.draftPosition?.savedAt??b.startedAt)-(a.draftPosition?.savedAt??a.startedAt));
+}
+export function chapterResumeQuestion(attempt){
+ if(attempt?.kind!=='chapter'||attempt.status!=='active'||!attempt.questions.length)return null;
+ return attempt.questions.find(q=>q.id===attempt.draftPosition?.questionId)??attempt.questions.find(q=>!validAnswer(q,attempt.answers[q.id]))??attempt.questions.at(-1);
+}
+export function saveChapterDraftPosition(attempt,questionId,now=Date.now()){
+ if(attempt?.kind!=='chapter'||attempt.status!=='active'||!attempt.questions.some(q=>q.id===questionId)||!Number.isFinite(now))return false;
+ attempt.draftPosition={questionId,savedAt:now};return true;
+}
 export function saveExamAnswer(attempt,id,answer,now=Date.now(),language){
  expireExam(attempt,now);if(attempt.status!=='active'||!attempt.questions.some(q=>q.id===id))return false;
  if(language!==undefined&&!['c','java'].includes(language))return false;
- attempt.answers[id]=JSON.parse(JSON.stringify(answer));if(language!==undefined)(attempt.answerLanguages||(attempt.answerLanguages={}))[id]=language;return true;
+ attempt.answers[id]=JSON.parse(JSON.stringify(answer));if(language!==undefined)(attempt.answerLanguages||(attempt.answerLanguages={}))[id]=language;saveChapterDraftPosition(attempt,id,now);return true;
 }
 export function setMark(attempt,id,value){
  if(attempt.status!=='marking')return false;
@@ -68,6 +79,26 @@ export function settleExam(attempt){
  if(attempt.status!=='marking'||attempt.questions.some(q=>!Number.isInteger(attempt.marks[q.id])||attempt.marks[q.id]<0||attempt.marks[q.id]>q.points))throw new Error('请先完成全部主观题自评');
  const scores=Object.fromEntries(attempt.questions.map(q=>[q.id,attempt.marks[q.id]]));
  attempt.result={total:Object.values(scores).reduce((a,b)=>a+b,0),scores,settledAt:Date.now()};attempt.status='settled';return attempt.result;
+}
+// Read the frozen first score, not current-bank answers or a retry draft.
+export function attemptResultOverview(attempt){
+ if(attempt?.status!=='settled'||!attempt.result?.scores||!attempt.questions?.length)return null;
+ const counts={full:0,partial:0,wrong:0,blank:0},sections=new Map(),items=[];
+ for(const [index,q] of attempt.questions.entries()){
+  const score=attempt.result.scores[q.id],maximum=q.points;
+  if(!Number.isFinite(score)||!Number.isFinite(maximum)||score<0||score>maximum)return null;
+  const answer=attempt.answers?.[q.id];
+  const answered=q.type==='fill'?Array.isArray(answer)&&answer.some(v=>v!==null&&v!==undefined&&String(v).trim()!==''):validAnswer(q,answer);
+  const status=score===maximum?'full':score>0?'partial':answered?'wrong':'blank';
+  const label=q.section||({single:'选择题',fill:'填空题',short:'简答题'}[q.type]||'其他题');
+  const item={number:index+1,id:q.id,score,maximum,status};
+  counts[status]++;items.push(item);
+  if(!sections.has(label))sections.set(label,{name:label,score:0,maximum:0,items:[]});
+  const section=sections.get(label);section.score+=score;section.maximum+=maximum;section.items.push(item);
+ }
+ const maximum=items.reduce((n,i)=>n+i.maximum,0),scored=items.reduce((n,i)=>n+i.score,0);
+ if(scored!==attempt.result.total)return null;
+ return {items,sections:[...sections.values()],counts,total:scored,maximum,lost:maximum-scored};
 }
 export function totalPoints(attempts,subject){return attempts.filter(a=>a.kind!=='chapter'&&a.status==='settled'&&(!subject||a.subject===subject)).reduce((sum,a)=>sum+a.result.total,0);}
 export function nextPaper(papers,attempts,subject){return papers.find(p=>!attempts.some(a=>a.subject===subject&&a.paperId===p.id))||null;}
